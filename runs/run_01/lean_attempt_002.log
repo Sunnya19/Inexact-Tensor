@@ -1,0 +1,37 @@
+Lean build attempt: 002
+Run directory: /home/sunnya/Study/inexact-tensor/runs/run_01
+Command: lake build
+Started (UTC): 2026-10-13T23:41:38Z
+
+✖ [9047/9049] Building LeanProof.Basic (8.0s)
+warning: LeanProof/Basic.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/Cli/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/batteries/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/Qq/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/aesop/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/proofwidgets/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/importGraph/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/plausible/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/mathlib/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/lib/lean /home/sunnya/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/sunnya/Study/inexact-tensor/LeanProof/LeanProof/Basic.lean -o /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/lib/lean/LeanProof/Basic.olean -i /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/lib/lean/LeanProof/Basic.ilean -c /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/ir/LeanProof/Basic.c --setup /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/ir/LeanProof/Basic.setup.json --json
+warning: LeanProof/Basic.lean:1:1: * `-/`:
+Copyright too short!
+
+
+Note: This linter can be disabled with `set_option linter.style.header false`
+error: LeanProof/Basic.lean:83:44: Invalid field `mp`: The environment does not contain `Function.mp`, so it is not possible to project the field `mp` from an expression
+  mul_le_mul_right ?m.296
+of type
+  ∀ (a : ?m.284), a * ?m.285 ≤ a * ?m.286
+error: LeanProof/Basic.lean:83:28: Application type mismatch: The argument
+  pow_pos ht r
+has type
+  0 < t ^ r
+but is expected to have type
+  ?m.285 ≤ ?m.286
+in the application
+  mul_le_mul_right (pow_pos ht r)
+error: LeanProof/Basic.lean:86:4: Type mismatch: After simplification, term
+  Tendsto.mul tendsto_const_nhds (Tendsto.pow tendsto_one_div_add_atTop_nhds_zero_nat d)
+ has type
+  Tendsto (fun x ↦ ?m.343 * (1 / (↑x + 1)) ^ d) atTop (𝓝 (?m.343 * 0 ^ d))
+but is expected to have type
+  Tendsto (fun n ↦ η * ((↑n + 1) ^ d)⁻¹) atTop (𝓝 0)
+Some required targets logged failures:
+- LeanProof.Basic
+error: build failed
+
+Finished (UTC): 2026-10-13T23:41:55Z
+Exit code: 1

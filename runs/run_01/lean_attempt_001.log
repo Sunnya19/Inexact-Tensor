@@ -1,0 +1,53 @@
+Lean build attempt: 001
+Run directory: /home/sunnya/Study/inexact-tensor/runs/run_01
+Command: lake build
+Started (UTC): 2026-10-13T23:40:50Z
+
+✖ [9047/9049] Building LeanProof.Basic (24s)
+warning: LeanProof/Basic.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/Cli/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/batteries/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/Qq/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/aesop/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/proofwidgets/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/importGraph/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/plausible/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/mathlib/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/lib/lean /home/sunnya/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/sunnya/Study/inexact-tensor/LeanProof/LeanProof/Basic.lean -o /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/lib/lean/LeanProof/Basic.olean -i /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/lib/lean/LeanProof/Basic.ilean -c /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/ir/LeanProof/Basic.c --setup /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/ir/LeanProof/Basic.setup.json --json
+warning: LeanProof/Basic.lean:3:0: The module doc-string for a file should be the first command after the imports
+and any necessary `set_option` commands.
+Please, add a module doc-string (`/-! ... -/`) before `namespace InexactTensor`.
+
+Hint: Type `m(odule docstring) + [tab]` to insert a template via snippet.
+
+Note: This linter can be disabled with `set_option linter.style.header false`
+warning: LeanProof/Basic.lean:1:1: * `-/`:
+Copyright too short!
+
+
+Note: This linter can be disabled with `set_option linter.style.header false`
+error: LeanProof/Basic.lean:68:32: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |t|
+in the target expression
+  |E| * |t ^ r| ≤ η * t ^ (p + 1)
+
+E η : ℝ
+r p : ℕ
+hrp : r < p + 1
+hBound : ∀ (n : ℕ), |E * (1 / (↑n + 1)) ^ r| ≤ η * |1 / (↑n + 1)| ^ (p + 1)
+d : ℕ := p + 1 - r
+hd : 0 < d
+n : ℕ
+t : ℝ := 1 / (↑n + 1)
+ht : 0 < t
+hn : |E| * |t ^ r| ≤ η * t ^ (p + 1)
+⊢ |E| ≤ η * (1 / (↑n + 1)) ^ d
+error: LeanProof/Basic.lean:76:16: Unknown identifier `Tendsto`
+error: LeanProof/Basic.lean:56:13: unsolved goals
+E η : ℝ
+r p : ℕ
+hrp : r < p + 1
+hBound : ∀ (n : ℕ), |E * (1 / (↑n + 1)) ^ r| ≤ η * |1 / (↑n + 1)| ^ (p + 1)
+d : ℕ := p + 1 - r
+hd : 0 < d
+hNormalized : ∀ (n : ℕ), |E| ≤ η * (1 / (↑n + 1)) ^ d
+hLimit : sorry
+⊢ E = 0
+Some required targets logged failures:
+- LeanProof.Basic
+error: build failed
+
+Finished (UTC): 2026-10-13T23:41:23Z
+Exit code: 1
