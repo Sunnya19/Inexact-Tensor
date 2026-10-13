@@ -1,0 +1,60 @@
+# Lean / Lake build products
+.lake/
+*.olean
+*.ilean
+*.ir
+*.trace
+*.olean.*
+*.ilean.*
+*.c.hash
+*.setup.json
+
+# LaTeX temporary files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fls
+*.fdb_latexmk
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+
+# Logs and caches
+*.log
+*.cache
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.token
+*.secret
+secrets/
+credentials.json
+auth.json
+
+# Keep only shareable project configuration under .codex
+.codex/*
+!.codex/config.toml
+!.codex/agents/
+!.codex/agents/*.toml
