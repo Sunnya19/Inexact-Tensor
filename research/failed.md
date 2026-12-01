@@ -5,9 +5,19 @@
 - `REJECTED`: a universal small-step oracle bound forces each fixed symmetric error tensor to vanish, making the model exact; accepted-step or dynamic operator bounds are needed. See `runs/run_01/proof.md`, Theorem 1.
 - `REJECTED`: scalar accepted-step accuracy does not control orthogonal gradient components. Explicit p=1 and p=2 strongly-convex counterexamples converge to nonstationary points despite exact model minimization and zero directional error (`runs/run_01/counterexamples.md`).
 - `REJECTED`: exact-oracle p=1 and p=2 examples show objective increase when c_1+(M-L_p)/(p+1)!-sum eta_r/r! is nonpositive; model decrease alone is insufficient.
-- `OPEN`: the candidate vector-error stationarity-rate argument was not formalized or independently reviewed as an implementable theorem; it remains unresolved.
+- At the end of Run 01 the candidate vector-error stationarity-rate argument
+  remained unformalized and unreviewed. Run 02 subsequently proved its local
+  gradient-transfer and conditional accepted-sequence parts on paper; an
+  implementable algorithm and its complexity remain `OPEN`.
 
 Do not repeat these approaches without changing quantifiers or adding vector accuracy and termination assumptions.
+
+## Run 02
+
+- `REJECTED`: geometric refine-and-resolve with exact model solves need not terminate; for stationary `f=0`, finite nonzero gradient errors fail the step-dependent test when `M>p! kappa_1`.
+- `REJECTED`: exact global minimization of the p=3 regularized model does not imply uniform positive `c_1`; the family in `runs/run_02/counterexamples.md` has decrease `Ra` tending to zero.
+- `REJECTED`: fixed-tensor neighbourhood-uniform partial-contraction interpretation again forces the tensor to vanish.
+- `OPEN`: no complete implementable algorithm, finite refinement proof, or oracle-complexity bound for the source model.
 
 Every future entry must preserve:
 

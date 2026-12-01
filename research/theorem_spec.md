@@ -72,15 +72,16 @@ a stopping rule, a stationarity criterion, or a global complexity theorem.
 - **Accepted-step scalar interpretation - PROVED_ON_PAPER for value decrease:**
   the source bound is imposed only on the accepted step. This controls model
   values but is insufficient for stationarity.
-- **Candidate stationarity model - CONJECTURE/OPEN:** freeze each approximate
-  tensor while differentiating the model and require
+- **Run 02 local stationarity model - PROVED_ON_PAPER; realizability OPEN:**
+  freeze each approximate tensor while differentiating the model and require
   \[
   \lVert E_{k,r}[s_k]^{r-1}\rVert_*
   \le\kappa_r\lVert s_k\rVert^p,
   \quad E_{k,r}=\widetilde D^r f(x_k)-D^r f(x_k).
   \]
-  Its quantifiers, an implementable accuracy mechanism, and the information used
-  to certify it are not yet established.
+  With accepted-step quantifiers this yields the local gradient-transfer lemma
+  in `runs/run_02/proof.md`. An implementable accuracy mechanism and accessible
+  certificates are not yet established.
 
 ## Approximate subproblem solution
 
@@ -92,7 +93,19 @@ a stopping rule, a stationarity criterion, or a global complexity theorem.
   satisfying both certificates, a computable inner solver, uniformity of
   `c_1,c_2,M`, acceptance logic, and a sound zero-step termination test.
 
-## Established local result
+## Run 02 established local result
+
+**PROVED_ON_PAPER; LEAN_PARTIAL.** In Euclidean geometry, with `M>=0`, frozen
+symmetric tensors, and the exact hypotheses in `runs/run_02/proof.md`,
+`||grad f(x+s)||_* <= B||s||^p`, where
+`B=c_2+(L_p+M)/p!+sum_r kappa_r/(r-1)!`. Lean verifies the finite decomposition
+core and listed specializations, not Taylor calculus or oracle realization.
+
+Partial contraction also implies the Run 01 scalar condition, yielding
+`A=c_1+(M-L_p)/(p+1)!-sum_r kappa_r/r!`; conditional accepted-step rate is
+`PROVED_ON_PAPER` only for an already certified sequence.
+
+## Established local result (Run 01)
 
 **PROVED_ON_PAPER; LEAN_PARTIAL.** With the exact assumptions of
 `runs/run_01/proof.md`, Theorem 2,
@@ -113,18 +126,22 @@ Lean checks only the abstract scalar algebra and a scalar small-step obstruction
 ## Stationarity criterion
 
 - **Source:** not specified precisely.
-- **Candidate - OPEN:** first-order stationarity measured by
-  `||grad f(x)||_* <= epsilon`, using the minimum gradient norm among generated
-  iterates or another explicitly defined output.
+- **Conditional accepted-sequence criterion - PROVED_ON_PAPER:** first-order
+  stationarity is measured by `||grad f(x)||_* <= epsilon`, and Theorem 3 of
+  `runs/run_02/proof.md` bounds the minimum gradient norm among `x_1,...,x_N`
+  for a sequence already satisfying all uniform certificates.
+- **Implementable output rule - OPEN:** a specified algorithm must compute or
+  otherwise certify the returned index without inaccessible exact gradients.
 - Objective optimality would require convexity or another global structure;
   convergence of iterates would require additional assumptions. Neither is part
   of the current proved result.
 
-## Candidate global guarantee and complexity
+## Conditional global guarantee and complexity
 
-**CONJECTURE/OPEN.** If the partial-contraction gradient bound is proved, the
-step is realizable, all constants are uniform, `A > 0`, and `f >= f_inf`, the
-candidate argument in `runs/run_01/research.md` would give
+**PROVED_ON_PAPER as an implication for a pre-certified sequence; implementable
+algorithm and oracle complexity OPEN.** If all accepted steps satisfy the
+partial-contraction and model certificates with uniform constants, `A > 0`,
+and `f >= f_inf`, Theorem 3 of `runs/run_02/proof.md` gives
 
 \[
 \min_{1\le j\le N}\lVert\nabla f(x_j)\rVert_*
@@ -138,10 +155,10 @@ B=c_2+\frac{L_p+M}{p!}
 +\sum_{r=1}^p\frac{\kappa_r}{(r-1)!}.
 \]
 
-This corresponds formally to `O(epsilon^(-(p+1)/p))` accepted iterations for
-gradient-norm accuracy `epsilon`. It is not a proved iteration theorem, does not
-yet count oracle or inner-solver work, and has not been shown to follow from an
-implementable algorithm.
+This gives `O(epsilon^(-(p+1)/p))` accepted steps for gradient-norm accuracy
+`epsilon`, conditional on the certified sequence. It does not count oracle,
+refinement, rejected-step, or inner-solver work and has not been shown to follow
+from an implementable algorithm.
 
 ## Necessary but unproved prerequisites
 
@@ -150,7 +167,7 @@ implementable algorithm.
 - Existence and computability of certified approximate subproblem steps.
 - A correct zero-step termination rule.
 - Uniform regularity and descent constants, plus a lower objective bound.
-- Complete proof of the gradient Taylor estimate and telescoping theorem.
+- Lean formalization of the gradient Taylor estimate and telescoping theorem.
 - Oracle-complexity accounting, not only accepted-iteration complexity.
 - Comparison with exact theorem statements in the closest literature and a
   standard-reduction check.

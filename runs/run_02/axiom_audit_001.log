@@ -1,0 +1,15 @@
+'InexactTensor.oneStep_decrease_of_inexact_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InexactTensor.oneStep_decrease_preserves_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InexactTensor.coefficient_eq_zero_of_power_bound_on_reciprocals' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'InexactTensor.gradientTransfer_of_exactDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InexactTensor.covectorGradientTransfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InexactTensor.zeroStep_stationary_of_covectorDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InexactTensor.diagonalScalarBound_of_partialContractionBound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'InexactTensor.diagonalPowerBound_of_partialContractionBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InexactTensor.pOne_gradientTransfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InexactTensor.pOne_zeroStep_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed: no sorryAx or unapproved user axioms.

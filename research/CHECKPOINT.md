@@ -2,14 +2,14 @@
 
 ## State
 
-- Last completed cycle: **1**.
-- Current research status: **OPEN** - global convergence has not been proved.
+- Last completed cycle: **2**.
+- Current research status: **OPEN** - global convergence and an implementable oracle have not been proved.
 - Current mathematical goal: establish a realizable global stationarity theorem
   for an inexact regularized tensor method of order `p`.
 
-## Next mandatory proof obligation
+## Run 02 proof obligation (closed)
 
-**Status: OPEN.** Prove or refute the following one-step gradient-transfer lemma
+**Status: PROVED_ON_PAPER; Lean status: LEAN_PARTIAL.** Run 02 proved the following one-step gradient-transfer lemma
 before claiming a global stationarity rate.
 
 Let `p >= 1`, let `f : R^n -> R` be `C^p`, and suppose `D^p f` is
@@ -46,8 +46,7 @@ made explicit,
 \]
 
 This statement appeared only as a candidate in `runs/run_01/research.md`; it was
-not accepted as a proved theorem by the Run 01 Reviewer. A future cycle must also
-establish that the oracle and subproblem procedure can realize its assumptions.
+not accepted as a proved theorem by the Run 01 Reviewer. Run 02 proof: `runs/run_02/proof.md`, Theorem 1. The proof requires Euclidean geometry, frozen symmetric tensors, and explicitly `M>=0`, `L_p>=0`, `c_2>=0`, `kappa_r>=0`; its exact constant is `B=c_2+(L_p+M)/p!+sum_r kappa_r/(r-1)!`. Lean checks only the decomposition/boundary declarations listed in `runs/run_02/lean_report.md`.
 
 ## Established results from Run 01
 
@@ -76,6 +75,12 @@ establish that the oracle and subproblem procedure can realize its assumptions.
 No Run 01 result establishes global stationarity, objective optimality,
 convergence of iterates, or existence of a computable admissible step.
 
+## Run 02 established results
+
+- **PROVED_ON_PAPER:** partial contraction implies Run 01's scalar condition and yields `A=c_1+(M-L_p)/(p+1)!-sum_r kappa_r/r!`; strict decrease requires `A>0`.
+- **PROVED_ON_PAPER:** conditional accepted-step rate `O(epsilon^(-(p+1)/p))` for an already certified sequence with uniform `A>0`, `B`, and lower-bounded objective; this is not algorithmic complexity.
+- **LEAN_PARTIAL:** seven declarations in `LeanProof/LeanProof/Basic.lean`: `gradientTransfer_of_exactDecomposition`, `covectorGradientTransfer`, `diagonalScalarBound_of_partialContractionBound`, `diagonalPowerBound_of_partialContractionBound`, `zeroStep_stationary_of_covectorDecomposition`, `pOne_gradientTransfer`, `pOne_zeroStep_stationary`. Axiom audit found only `propext`, `Classical.choice`, `Quot.sound`.
+
 ## Unresolved obstacles
 
 - Realizability and nontriviality of the partial-contraction oracle bound.
@@ -86,6 +91,8 @@ convergence of iterates, or existence of a computable admissible step.
 - Primary-source comparison beyond the targeted Run 01 review.
 - Lean formalization of Taylor remainders, tensor contractions, and the full
   analytic statement.
+- Implementable certified oracle/acceptance mechanism, finite refinement, and
+  oracle complexity remain the next mandatory obligation.
 
 ## Rejected approaches
 
@@ -99,15 +106,19 @@ convergence of iterates, or existence of a computable admissible step.
 
 ## Next concrete step
 
-In the next authorized research cycle, independently test the gradient-transfer
-lemma above and the realizability of its oracle assumptions. Only if both survive
-Skeptic and Reviewer scrutiny should they be combined with the Run 01 decrease
-lemma to pursue the candidate
-`O(epsilon^(-(p+1)/p))` iteration bound for gradient-norm accuracy.
+In the next authorized research cycle, specify and prove an implementable
+certified oracle, acceptance rule, and finite positive-tolerance refinement
+mechanism (including a nonterminal step lower bound), then combine it with the
+Run 01 decrease lemma. Run 02 Reviewer verdict: **APPROVE**, with the stated
+realizability and complexity boundary.
 
 ## Lean status
 
 Run 01 recorded four counted builds: three failures and one success. The successful
 build checks three scalar declarations in `LeanProof/LeanProof/Basic.lean`.
-The complete analytic one-step theorem and every global theorem remain `OPEN` in
-Lean.
+Run 02 recorded two further counted builds, both successful, plus one successful
+separate axiom audit. Seven new declarations check the finite-sum/covector core,
+the diagonal bridge, the conditional zero-step result, and the `p=1` algebra.
+The complete analytic gradient-transfer theorem and every global algorithmic
+theorem remain unformalized, so their Lean status is `LEAN_PARTIAL`/`OPEN` as
+specified in `runs/run_02/lean_report.md`.

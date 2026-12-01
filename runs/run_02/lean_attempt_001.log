@@ -1,0 +1,12 @@
+Lean build attempt: 001
+Run directory: /home/sunnya/Study/inexact-tensor/runs/run_02
+Command: lake build
+Started (UTC): 2026-12-01T16:39:44Z
+
+⚠ [9047/9049] Built LeanProof.Basic (2.3s)
+warning: LeanProof/Basic.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [9048/9049] Built LeanProof (1.8s)
+Build completed successfully (9049 jobs).
+
+Finished (UTC): 2026-12-01T16:39:52Z
+Exit code: 0

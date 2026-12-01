@@ -15,4 +15,10 @@ Every future entry must include:
 - the research-cycle number;
 - the precise Lean verification status and relevant Lean file, when applicable.
 
+## Run 02
+
+1. **Gradient-transfer lemma — `PROVED_ON_PAPER`, `LEAN_PARTIAL`.** Under the exact Euclidean, frozen-symmetric-tensor assumptions and nonnegative constants stated in `runs/run_02/proof.md`, `||Df(x+s)||_* <= B||s||^p`, with `B=c_2+(L_p+M)/p!+sum_r kappa_r/(r-1)!`. Proof: `runs/run_02/proof.md`, Theorem 1.
+2. **Compatibility and conditional rate — `PROVED_ON_PAPER`.** Partial contraction gives the Run 01 decrease coefficient `A=c_1+(M-L_p)/(p+1)!-sum kappa_r/r!`; a pre-certified sequence with `A>0` and lower-bounded objective has the conditional `O(epsilon^(-(p+1)/p))` accepted-step rate. Proof: `runs/run_02/proof.md`, Corollary 2 and Theorem 3. Not an implemented complexity theorem.
+3. **Lean boundary.** `LEAN_PARTIAL` in `runs/run_02/lean_report.md`; seven declarations are listed there, with no forbidden axioms/placeholders.
+
 Successful Lean verification of an auxiliary lemma must never be reported as verification of the full theorem unless the full theorem itself has been formalized and checked.
