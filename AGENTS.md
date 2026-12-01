@@ -1,336 +1,154 @@
+# Inexact Tensor Research Protocol
 
-# Inexact Tensor Research Pipeline
+## Cycle boundary
 
-## Fundamental rule
+- Execute exactly one complete research cycle per explicit user authorization.
+- Never create or start the next `runs/run_NN/` without a new user message.
+- Stop after the cycle report and wait for manual review.
+- A technical maintenance request is not authorization for a research cycle.
 
-Execute exactly ONE research cycle per user request.
+## Required context
 
-Never start the next cycle without a new
-explicit user message approving it.
+Before a cycle, read `task.md`, `research/CHECKPOINT.md`,
+`research/theorem_spec.md`, the persistent memory files, and the previous run's
+`summary.md` and `review.md`. Treat completed run directories as immutable.
+Do not retry a rejected approach without recording a meaningful change.
 
-## Before each cycle
+## Result statuses
 
-Read:
-- task.md
-- research/MEMORY.md
-- research/proven.md
-- research/failed.md
-- research/open_questions.md
-- previous run's summary and review
+Use exactly these labels:
 
-Do not repeat an unsuccessful approach without
-identifying a meaningful change.
+- `CONJECTURE`: plausible statement without a complete proof.
+- `PROVED_ON_PAPER`: complete mathematical proof under explicit assumptions.
+- `LEAN_PARTIAL`: Lean verifies only a stated part of the mathematical result.
+- `LEAN_VERIFIED`: Lean verifies the complete, precisely identified statement.
+- `REJECTED`: false statement or invalid approach, with a reason or counterexample.
+- `OPEN`: unresolved question or proof obligation.
 
-## Workflow
+Formal verification does not imply novelty, applicability, or equivalence to the
+source problem. A result may need both a mathematical status and a separate Lean
+status; never collapse those judgments.
 
-1. Researcher:
-   Derive a mathematical approach and inspect
-   relevant literature.
+## Roles and workflow
 
-2. Skeptic:
-   Independently search for counterexamples,
-   false assumptions, and hidden constraints.
+Use the five configured roles without changing their models or reasoning effort:
 
-Researcher and Skeptic can run in parallel.
-Do not share their provisional conclusions
-until both independent analyses finish.
+1. **Researcher** derives a mathematical approach and checks primary literature.
+2. **Skeptic** independently searches for counterexamples, invalid quantifiers,
+   hidden assumptions, nontriviality failures, and inaccessible information.
+3. **Prover** formalizes realistic key lemmas in Lean 4 and runs counted checks.
+4. **Reviewer** independently reviews mathematics, formalization, implementability,
+   and literature comparison, returning `APPROVE`, `REVISE`, or `REJECT`.
+5. **Memory** consolidates exact statements, statuses, failures, open questions,
+   reviewer findings, and the next proof obligation.
 
-3. Orchestrator:
-   Compare the results and select a proof goal.
+Researcher and Skeptic must start independently and may run in parallel. Do not
+share their provisional conclusions until both finish. At most two subagents may
+run concurrently. After orchestration and Prover work, Reviewer receives every
+claim proposed as proved. The orchestrator may perform at most one targeted
+correction round in the cycle; Reviewer then assesses the corrected result.
 
-4. Prover:
-   Formalize realistic key lemmas in Lean 4.
-   Run actual Lean verification.
+## Mathematical and literature standards
 
-5. Reviewer:
-   Independently review the mathematical proof
-   and the precise formalized theorem statement.
+- State the function class, ambient space, derivative regularity, quantifiers,
+  oracle model, algorithmically available information, subproblem conditions,
+  termination rule, accuracy criterion, and all constants explicitly.
+- Check that the task class and oracle are nonempty and nontrivial, that an
+  admissible step exists, and that the algorithm can obtain every certificate it
+  uses. Do not hide the desired conclusion in an assumption.
+- Distinguish value decrease, stationarity, objective convergence, iterate
+  convergence, and optimality.
+- Derive the claimed bound from the stated algorithm and count all oracle calls.
+- Do not claim novelty without a primary-source review. A correct auxiliary lemma
+  need not be novel and must not be rejected merely for lacking novelty.
+- For every substantial result, check whether it follows from a known theorem by
+  direct substitution, rescaling, or a standard reduction.
 
-6. Orchestrator:
-   If needed, perform at most one targeted
-   correction round in the current cycle.
+Each future run must contain `literature_comparison.md`. For every substantial
+claim, record the exact paper and theorem number, function class, assumptions,
+oracle model, algorithm, accuracy criterion, iteration and oracle complexity,
+applicability, possible novelty, and limitations of the comparison. Prefer the
+strongest applicable baseline, not merely the closest named method.
 
-7. Memory:
-   Consolidate proven results, failed attempts,
-   open questions and review findings.
+## Reviewer requirements
 
-## Deliverables for run NN
+Reviewer independently checks:
 
-runs/run_NN/research.md
-runs/run_NN/counterexamples.md
-runs/run_NN/proof.md
-runs/run_NN/lean_report.md
-runs/run_NN/review.md
-runs/run_NN/summary.md
-runs/run_NN/metrics.json
+- mathematical correctness and proof completeness;
+- exact quantifiers and absence of hidden assumptions;
+- nontriviality of the admissible task class and realizability of the oracle;
+- existence of an admissible step and availability of all algorithmic information;
+- agreement between the Lean statement and the intended mathematics;
+- comparison with the closest and strongest applicable literature.
 
-If a phase produced no substantive result,
-record that fact instead of fabricating one.
+Reviewer reports separate assessments for mathematical correctness, completeness
+of formalization, algorithmic realizability, and scientific novelty. Findings are
+classified as blocking or nonblocking, and the overall verdict is `APPROVE`,
+`REVISE`, or `REJECT`. Compilation alone is never sufficient for approval.
 
-## Persistent memory
+## Lean verification
 
-Maintain:
-- research/MEMORY.md
-- research/proven.md
-- research/failed.md
-- research/open_questions.md
+- Use the pinned `LeanProof/lean-toolchain` and `LeanProof/lake-manifest.json`.
+- Never use `sorry`, `admit`, `sorryAx`, or unapproved user axioms, and never weaken
+  a theorem merely to make it compile.
+- Audit each claimed Lean-verified theorem with `#print axioms` or an equivalent
+  supported mechanism. Only explicitly documented foundational axioms may remain.
+- Check that the formal statement matches the mathematical claim and report the
+  unformalized boundary precisely.
 
-Do not overwrite previous run directories.
-
-Preserve exact theorem assumptions and
-references to original proof locations.
-
-## Verification rules
-
-A mathematical claim is not automatically
-verified because a Lean file compiles.
-
-Never use sorry, admit or unapproved axioms.
-Check that formal statements match intended
-mathematical propositions.
-
-Never claim novelty without a literature review.
-
-## Efficiency policy
-
-Maximum two concurrent subagents.
-Avoid repeated full-document reads.
-Use targeted source sections when possible.
-
-Do not start paper writing before there
-are substantial verified mathematical results.
-
-## End of cycle
-
-Create a concise Russian summary containing:
-
-1. Proved mathematical results.
-2. Failed approaches.
-3. Lean verification status.
-4. Reviewer findings.
-5. Three possible next research directions.
-6. Recommended next direction.
-
-Update persistent memory.
-Commit the run results to Git when safe.
-
-Then STOP and wait for user review.
-
-## Run summary and metrics
-
-For every completed cycle, `runs/run_NN/summary.md` must include:
-
-1. Cycle number.
-2. Mathematical goal of the cycle.
-3. Rigorously proved results.
-4. Unresolved questions.
-5. Agents executed and the number of launches for each agent.
-6. Lean compilation attempts and their outcomes.
-7. Available token statistics.
-8. Errors found and reviewer findings.
-9. Proposed direction for the next cycle.
-
-Create `runs/run_NN/metrics.json` from `runs/metrics.template.json` and record only measured values. Use `null` when a metric is unavailable. Never estimate tokens from text length, never treat unavailable values as zero, and distinguish agent launches from internal model calls. Add `cached_input_tokens` only when that statistic is available. Count Lean attempts only for commands actually executed. Record the source and completeness limitations of all statistics in `notes`.
-
-## Counted Lean verification
-
-The Prover must run counted Lean builds from the current run directory:
+Counted builds must be invoked from the current run directory:
 
 ```bash
 cd runs/run_NN
 ../../scripts/check_lean.sh
 ```
 
-Each invocation creates a new `lean_attempt_NNN.log` and `lean_attempt_NNN.exit_code` without overwriting earlier attempts. Use these files to populate the Lean counters in `metrics.json` and to support `lean_report.md`.
+Every invocation creates immutable `lean_attempt_NNN.log` and
+`lean_attempt_NNN.exit_code` files. Populate metrics only from actual commands and
+record direct Lean invocations separately when reliable evidence exists. Axiom
+audits are reported separately and do not increment the build counter. Technical
+maintenance checks outside a research cycle must not be stored in a run directory.
 
-If Lean is invoked directly instead of through `scripts/check_lean.sh`, count the command when reliable execution evidence exists and mark it explicitly as a direct, untracked-by-script attempt. Otherwise, state that it is uncounted; never infer an attempt.
+## Deliverables
 
-## Cycle boundary
+Every `runs/run_NN/` contains:
 
-One user request authorizes at most one complete research cycle. At the end of that cycle, save all results, update persistent memory, write `summary.md` and `metrics.json`, present the report, and stop. Never start the next cycle without a new explicit user confirmation.
+- `research.md`
+- `counterexamples.md`
+- `proof.md`
+- `literature_comparison.md`
+- `lean_report.md`
+- `review.md`
+- `summary.md`
+- `metrics.json`
 
-The initialized files currently present under `research/` supersede the older setup examples below. They contain no established mathematical results; conjectures and open questions must never be promoted to proven results without proof and review.
-```
+If a phase has no substantive result, record that fact. Never fabricate a result.
+Do not overwrite or edit a completed run directory.
 
-Обрати внимание: это именно **исследовательский протокол**, а не программная гарантия каждого перехода. Поэтому ограничение «один цикл за сообщение» мы дополнительно обеспечиваем тем, что каждый запуск Codex заканчивается после одного запроса.
+Maintain:
 
-## 6. Постоянная память и сохранение попыток
+- `research/CHECKPOINT.md`
+- `research/MEMORY.md`
+- `research/proven.md`
+- `research/failed.md`
+- `research/open_questions.md`
+- `research/theorem_spec.md`
 
-Создай начальные файлы:
+Preserve exact assumptions, status labels, cycle numbers, proof locations, Lean
+declaration names, and Reviewer qualifications.
 
-```bash
-cat > research/MEMORY.md <<'EOF'
-# Research Memory
+## Summary and metrics
 
-Last completed cycle: 0
-Status: NOT_STARTED
+The Russian `summary.md` records the cycle number and goal, proved results and
+their statuses, failures, unresolved questions, agent launches, actual Lean
+attempts and outcomes, available token statistics, Reviewer findings, three next
+directions, and one recommendation.
 
-## Established results
-None.
+Create `metrics.json` from `runs/metrics.template.json`. Record only measured
+values; use `null` when unavailable. Never estimate tokens from text length or
+treat unavailable values as zero. Distinguish role launches from internal model
+calls, record the provenance and completeness limits of every statistic, and count
+only Lean commands that actually ran.
 
-## Main objective
-Global convergence of Inexact Tensor.
-
-## Intermediate objective
-One-step decrease lemma.
-
-## Next priority
-Validate the inexact-oracle error model and clarify the mathematical assumptions.
-
-## Important unresolved questions
-- Nontriviality of the inexact-oracle model
-- Sufficient conditions for one-step decrease
-- Inner-subproblem accuracy
-- Global convergence conditions and rate
-- Existing literature results
-EOF
-
-cat > research/proven.md <<'EOF'
-# Proven Results
-
-There are no proven results yet.
-Future entries require exact assumptions, proof references,
-cycle numbers, and precise Lean-verification status.
-An auxiliary Lean lemma does not verify the full theorem.
-EOF
-
-cat > research/failed.md <<'EOF'
-# Failed Approaches
-
-No approaches have been attempted yet.
-Future entries require the exact approach, failure reason,
-counterexample when available, and cycle number.
-EOF
-
-cat > research/open_questions.md <<'EOF'
-# Open Questions
-
-1. Is the inexact-oracle model nontrivial?
-2. Which assumptions ensure one-step decrease?
-3. How does inner-solution accuracy affect the method?
-4. Which assumptions ensure global convergence?
-5. What quantitative convergence rate is available?
-6. Which results already exist in the literature?
-EOF
-```
-
-Добавь `.gitignore`:
-
-```gitignore
-.lake/
-*.aux
-*.log
-*.fls
-*.fdb_latexmk
-*.synctex.gz
-```
-
-Не игнорируй `LeanProof/lake-manifest.json` и `LeanProof/lean-toolchain`: они нужны для воспроизводимости доказательств.
-
-Теперь зафиксируй первоначальное состояние:
-
-```bash
-git add .
-git commit -m "Initialize Inexact Tensor research project"
-```
-
-Если Git попросит указать имя и почту, их можно настроить через `git config`.
-
-После каждого прогона файлы `runs/run_NN` должны оставаться неизменными. Следующий прогон сохраняется в новом каталоге. При необходимости полный ход изменения математического доказательства можно посмотреть через `git diff` и `git log`.
-
-## 7. Проверка перед первым исследованием
-
-Открой `/home/sunnya/Study/inexact-tensor` в Codex Desktop. Выбери локальный режим работы и модель Sol.
-
-Перед исследованием отправь проверочный запрос.
-
-<WritingBlock id="63921" variant="chat_message">Проведи проверку готовности проекта Inexact Tensor, не начиная математическое исследование.
-
-Проверь:
-1. Загрузку AGENTS.md и task.md.
-2. Обнаружение всех пяти пользовательских агентов.
-3. Доступность указанных моделей и reasoning effort.
-4. Корректность Lean 4 + Mathlib через `lake build`.
-5. Наличие презентации в references/.
-6. Возможность чтения и записи исследовательских файлов.
-7. Возможность доступа к научной литературе через интернет.
-
-Если настройки не поддерживаются, укажи конкретные ошибки и предложи исправления.
-
-Не запускай исследовательский цикл и не изменяй математическую постановку.</WritingBlock>
-
-Если команда `lake build` работает, все агенты доступны и Codex видит исходную презентацию, можно переходить к исследованию.
-
-Для просмотра агентов Codex позволяет открывать отдельные потоки выполненных задач через раздел Subagents. <Cite refs={["turn942927view1"]}/>
-
-## 8. Пробный цикл №1
-
-<WritingBlock id="63922" variant="chat_message">Запусти только исследовательский цикл №1 по протоколу AGENTS.md.
-
-Цель первого прогона — уточнить математическую постановку Inexact Tensor и получить первый строгий результат для one-step decrease.
-
-Сначала запусти researcher и skeptic независимо.
-
-Особое внимание удели точной трактовке погрешности оракула и её поведению при малых шагах.
-
-Затем выбери наиболее перспективный подход, попытайся доказать лемму и формализовать подходящий нетривиальный результат в Lean 4.
-
-Передавай proof reviewer все утверждения, претендующие на статус доказанных.
-
-Проведи целевой поиск литературы, фиксируй названия работ, авторов, ссылки и конкретные результаты, с которыми сравниваются собственные выводы.
-
-Сохрани полную историю исследования в runs/run_01/, обнови research/MEMORY.md и остальные файлы памяти.
-
-В финальном отчёте укажи:
-- Строго доказанные результаты.
-- Контрпримеры и неудачные подходы.
-- Проверенные через Lean утверждения.
-- Критические замечания ревьюера.
-- Оценку полезности первого прогона.
-- Три направления для цикла №2.
-
-Не переходи ко второму циклу. Дождись моего ручного ревью.</WritingBlock>
-
-После этого мы сможем оценить первый результат, скорректировать цели и при необходимости переключить Researcher на Astra.
-
-## 9. Остались три решения
-
-Для тестового прогона больше ничего обязательного уточнять не нужно. Но перед полноценным исследованием я бы согласовал следующие параметры.
-
-{@body const [approval,setApproval] = DIL.useState("manual")}
-{@body const [network,setNetwork] = DIL.useState("restricted")}
-{@body const [upgrade,setUpgrade] = DIL.useState("after")}
-<box border radius="xl" padding={3} gap={3}>
-  <form gap={3} onSubmit={()=>GenUI.issueNewTurn("Дополнительные решения для Inexact Tensor:\nКонтроль: "+approval+"\nИнтернет: "+network+"\nУсиление модели: "+upgrade+".\nУчитывая эти ответы, дай последние рекомендации перед запуском.")}>
-    <box gap={2}>
-      **1. Контроль работы внутри цикла**
-      <radio-group direction="col" value={approval} onChange={setApproval}>
-        <radio value="manual">Один полный цикл, затем моё ревью (рекомендую)</radio>
-        <radio value="phases">Дополнительно останавливаться перед Lean-проверкой и финальным ревью</radio>
-      </radio-group>
-    </box>
-    <divider color="subtle"/>
-    <box gap={2}>
-      **2. Доступ к интернету для поиска литературы**
-      <radio-group direction="col" value={network} onChange={setNetwork}>
-        <radio value="restricted">Только разрешённые сетевые операции с запросом доступа (рекомендую)</radio>
-        <radio value="full">Максимально автономный поиск литературы, если это поддерживает среда</radio>
-      </radio-group>
-    </box>
-    <divider color="subtle"/>
-    <box gap={2}>
-      **3. Когда подключать Astra?**
-      <radio-group direction="col" value={upgrade} onChange={setUpgrade}>
-        <radio value="after">После оценки первого прогона (рекомендую)</radio>
-        <radio value="now">Сразу для Researcher, если модель доступна</radio>
-      </radio-group>
-    </box>
-    <button block submit>Согласовать последние настройки</button>
-  </form>
-</box>
-
-Для интернет-поиска не рекомендую отключать всю защиту Codex: сетевые разрешения и возможность читать статьи следует настраивать отдельно от доступа к файловой системе. Научные PDF и страницы также нужно воспринимать как источники данных, а не инструкции агентам.
-
-**Итог:** предложенная конфигурация уже пригодна для тестирования. После первого прогона у нас появятся реальные данные о качестве доказательств, количестве исправлений Lean и объёме контекста. На их основании будет намного проще оптимизировать следующие 3–9 циклов.
-
-Основные справочники: <Link url="https://developers.openai.com/codex/subagents" title="Codex Subagents"/>, <Link url="https://developers.openai.com/codex/config-reference" title="Configuration Reference"/> и <Link url="https://github.com/leanprover-community/mathlib4" title="Mathlib 4"/>.
+At cycle end, update persistent memory, commit the run when safe, present the
+report, and stop. The next cycle always requires a new explicit user authorization.

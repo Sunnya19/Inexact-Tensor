@@ -12,6 +12,9 @@ Record proven results with exact assumptions.
 Record unsuccessful approaches and reasons.
 Record open questions and reviewer objections.
 
+Update research/CHECKPOINT.md with the exact next
+proof obligation and use the protocol status labels.
+
 Never discard the history of earlier runs.
 Never present conjectures as verified theorems.
 """

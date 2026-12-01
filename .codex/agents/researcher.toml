@@ -15,6 +15,10 @@ Derive explicit inequalities and constants.
 Search mathematical literature when useful.
 Verify original sources, not just summaries.
 
+For each substantial claim, compare exact theorem
+statements, assumptions, oracle and cost models,
+accuracy criteria, and standard reductions.
+
 Separate established results from conjectures.
 Never change theorem assumptions silently.
 Focus on one useful research advance per cycle.

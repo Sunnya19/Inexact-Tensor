@@ -42,6 +42,9 @@
     "build_attempts": null,
     "successful_builds": null,
     "failed_builds": null,
+    "axiom_audit_attempts": null,
+    "successful_axiom_audits": null,
+    "failed_axiom_audits": null,
     "verified_lemmas": []
   },
   "total_tokens": null,

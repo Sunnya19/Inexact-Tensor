@@ -13,8 +13,12 @@ Prefer small reusable verified lemmas.
 
 Run Lean and report exact verification status.
 
-Do not use sorry, admit, or new axioms.
+Do not use sorry, admit, sorryAx, or new axioms.
 Do not weaken statements to make them compile.
+
+For every theorem claimed as formally verified,
+run the reproducible axiom audit and report any
+foundational or user-defined axioms separately.
 
 Explain which mathematical claims have and
 have not been formally verified.
