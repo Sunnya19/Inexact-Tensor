@@ -15,6 +15,21 @@ Every future entry must include:
 - the research-cycle number;
 - the precise Lean verification status and relevant Lean file, when applicable.
 
+## Run 03
+
+1. **Fixed-threshold FRTM stationarity — `PROVED_ON_PAPER`, `LEAN_PARTIAL`.**
+Under the exact assumptions, constants, oracle, stopping rule, and large/small
+step split in `runs/run_03/proof.md`, termination yields epsilon-stationarity
+and at most `floor((f(x0)-f_inf)/c1*(B/epsilon)^((p+1)/p))+1` certified bundles.
+This proves first-order stationarity only.
+2. **Finite geometric target refinement — `PROVED_ON_PAPER`.** For bounds
+`d_r gamma^j`, `0<gamma<1`, the displayed `J` in `proof.md` suffices; bundle
+bounds are `Q+J` (retained) or `(J+1)Q` (restarted).
+3. **Lean boundary.** The seven declarations listed in
+`runs/run_03/lean_report.md` are `LEAN_VERIFIED`; they establish only power,
+weighted-sum, norm-transfer, and strict-witness compatibility lemmas. No full
+analytic or algorithmic theorem is `LEAN_VERIFIED`.
+
 ## Run 02
 
 1. **Gradient-transfer lemma — `PROVED_ON_PAPER`, `LEAN_PARTIAL`.** Under the exact Euclidean, frozen-symmetric-tensor assumptions and nonnegative constants stated in `runs/run_02/proof.md`, `||Df(x+s)||_* <= B||s||^p`, with `B=c_2+(L_p+M)/p!+sum_r kappa_r/(r-1)!`. Proof: `runs/run_02/proof.md`, Theorem 1.

@@ -347,4 +347,234 @@ theorem pOne_zeroStep_stationary
     · exact norm_nonneg _
   exact norm_eq_zero.mp hNorm
 
+/-! ## Fixed-threshold absolute-accuracy bridges -/
+
+/--
+For a step length `t` at least the fixed threshold `ρ`, an absolute
+order-`r` accuracy scale `ρ^(p-r+1)` becomes an order-`p` step scale after
+the remaining `r-1` contractions.
+
+This is the scalar power bridge used by the large-step branch of the fixed-`ρ`
+algorithm.  The assumptions `1 ≤ r ≤ p` make the natural-number exponents
+exactly the tensor-method exponents, rather than truncated subtraction
+artifacts.
+-/
+theorem largeStep_fixedThreshold_powerBridge
+    (p r : ℕ) (ρ t : ℝ)
+    (hr : 1 ≤ r) (hrp : r ≤ p)
+    (hρ : 0 ≤ ρ) (hLarge : ρ ≤ t) :
+    ρ ^ (p - r + 1) * t ^ (r - 1) ≤ t ^ p := by
+  have ht : 0 ≤ t := hρ.trans hLarge
+  have hPower : ρ ^ (p - r + 1) ≤ t ^ (p - r + 1) :=
+    pow_le_pow_left₀ hρ hLarge _
+  calc
+    ρ ^ (p - r + 1) * t ^ (r - 1) ≤
+        t ^ (p - r + 1) * t ^ (r - 1) :=
+      mul_le_mul_of_nonneg_right hPower (pow_nonneg ht _)
+    _ = t ^ p := by
+      rw [← pow_add]
+      congr 1
+      omega
+
+/--
+For a step length `t` at most the fixed threshold `ρ`, the same absolute
+order-`r` accuracy scale is bounded by the common order-`p` threshold scale.
+This is the scalar power bridge used by the direct-stationarity branch.
+-/
+theorem smallStep_fixedThreshold_powerBridge
+    (p r : ℕ) (ρ t : ℝ)
+    (hr : 1 ≤ r) (hrp : r ≤ p)
+    (ht : 0 ≤ t) (hSmall : t ≤ ρ) :
+    ρ ^ (p - r + 1) * t ^ (r - 1) ≤ ρ ^ p := by
+  have hρ : 0 ≤ ρ := ht.trans hSmall
+  have hPower : t ^ (r - 1) ≤ ρ ^ (r - 1) :=
+    pow_le_pow_left₀ ht hSmall _
+  calc
+    ρ ^ (p - r + 1) * t ^ (r - 1) ≤
+        ρ ^ (p - r + 1) * ρ ^ (r - 1) :=
+      mul_le_mul_of_nonneg_left hPower (pow_nonneg hρ _)
+    _ = ρ ^ p := by
+      rw [← pow_add]
+      congr 1
+      omega
+
+/--
+The weighted finite-sum form of the large-step bridge.  The index
+`i : Fin p` represents derivative order `r=i+1`, so `i! = (r-1)!` and
+`p-i = p-r+1`.  Thus the left side is precisely the sum produced by absolute
+oracle accuracies `δ_r = κ_r ρ^(p-r+1)` after partial contraction along a
+step of norm `t`.
+-/
+theorem weightedAbsoluteErrors_largeStep
+    (p : ℕ) (ρ t : ℝ) (κ : Fin p → ℝ)
+    (hρ : 0 ≤ ρ) (hLarge : ρ ≤ t)
+    (hκ : ∀ i, 0 ≤ κ i) :
+    ∑ i, (κ i / (Nat.factorial i.1 : ℝ)) *
+        (ρ ^ (p - i.1) * t ^ i.1) ≤
+      (∑ i, κ i / (Nat.factorial i.1 : ℝ)) * t ^ p := by
+  rw [Finset.sum_mul]
+  apply Finset.sum_le_sum
+  intro i _hi
+  have hi : i.1 + 1 ≤ p := by omega
+  have hExponent : p - (i.1 + 1) + 1 = p - i.1 := by omega
+  have hBridge : ρ ^ (p - i.1) * t ^ i.1 ≤ t ^ p := by
+    have h := largeStep_fixedThreshold_powerBridge p (i.1 + 1) ρ t
+      (Nat.succ_le_succ (Nat.zero_le _)) hi hρ hLarge
+    simpa [hExponent] using h
+  exact mul_le_mul_of_nonneg_left hBridge
+    (div_nonneg (hκ i) (by positivity))
+
+/--
+The weighted finite-sum form of the small-step bridge.  Every absolute
+derivative-error contribution is bounded by the same `ρ^p` scale, with the
+exact factorial weights required by the differentiated Taylor model.
+-/
+theorem weightedAbsoluteErrors_smallStep
+    (p : ℕ) (ρ t : ℝ) (κ : Fin p → ℝ)
+    (ht : 0 ≤ t) (hSmall : t ≤ ρ)
+    (hκ : ∀ i, 0 ≤ κ i) :
+    ∑ i, (κ i / (Nat.factorial i.1 : ℝ)) *
+        (ρ ^ (p - i.1) * t ^ i.1) ≤
+      (∑ i, κ i / (Nat.factorial i.1 : ℝ)) * ρ ^ p := by
+  rw [Finset.sum_mul]
+  apply Finset.sum_le_sum
+  intro i _hi
+  have hi : i.1 + 1 ≤ p := by omega
+  have hExponent : p - (i.1 + 1) + 1 = p - i.1 := by omega
+  have hBridge : ρ ^ (p - i.1) * t ^ i.1 ≤ ρ ^ p := by
+    have h := smallStep_fixedThreshold_powerBridge p (i.1 + 1) ρ t
+      (Nat.succ_le_succ (Nat.zero_le _)) hi ht hSmall
+    simpa [hExponent] using h
+  exact mul_le_mul_of_nonneg_left hBridge
+    (div_nonneg (hκ i) (by positivity))
+
+/--
+Large-step gradient transfer for the fixed-threshold absolute oracle.
+
+Each `errors i` is the already factorial-scaled order-`i+1` contribution in
+the exact gradient decomposition.  Its absolute oracle scale is
+`κ i * ρ^(p-i)` and contraction along a step of norm `t` contributes `t^i`.
+When `ρ ≤ t`, Lean derives exactly the relative order-`p` hypotheses of
+`gradientTransfer_of_exactDecomposition` and hence the Run 02 constant.
+-/
+theorem absoluteAccuracyGradientTransfer_largeStep
+    {G : Type*} [NormedAddCommGroup G]
+    (p : ℕ)
+    (gNext gModel taylorRemainder regularizerGradient : G)
+    (errors : Fin p → G)
+    (c₂ Lp M ρ t : ℝ) (κ : Fin p → ℝ)
+    (hρ : 0 ≤ ρ) (hLarge : ρ ≤ t)
+    (hκ : ∀ i, 0 ≤ κ i)
+    (hDecomposition :
+      gNext = gModel + taylorRemainder + regularizerGradient + ∑ i, errors i)
+    (hModel : ‖gModel‖ ≤ c₂ * t ^ p)
+    (hTaylor : ‖taylorRemainder‖ ≤
+      (Lp / (Nat.factorial p : ℝ)) * t ^ p)
+    (hRegularizer : ‖regularizerGradient‖ ≤
+      (M / (Nat.factorial p : ℝ)) * t ^ p)
+    (hErrors : ∀ i, ‖errors i‖ ≤
+      (κ i / (Nat.factorial i.1 : ℝ)) *
+        (ρ ^ (p - i.1) * t ^ i.1)) :
+    ‖gNext‖ ≤
+      (c₂ + Lp / (Nat.factorial p : ℝ) +
+        M / (Nat.factorial p : ℝ) +
+        ∑ i, κ i / (Nat.factorial i.1 : ℝ)) * t ^ p := by
+  have hRelativeErrors : ∀ i, ‖errors i‖ ≤
+      (κ i / (Nat.factorial i.1 : ℝ)) * t ^ p := by
+    intro i
+    have hi : i.1 + 1 ≤ p := by omega
+    have hExponent : p - (i.1 + 1) + 1 = p - i.1 := by omega
+    have hBridge : ρ ^ (p - i.1) * t ^ i.1 ≤ t ^ p := by
+      have h := largeStep_fixedThreshold_powerBridge p (i.1 + 1) ρ t
+        (Nat.succ_le_succ (Nat.zero_le _)) hi hρ hLarge
+      simpa [hExponent] using h
+    exact (hErrors i).trans (mul_le_mul_of_nonneg_left hBridge
+      (div_nonneg (hκ i) (by positivity)))
+  exact gradientTransfer_of_exactDecomposition p gNext gModel
+    taylorRemainder regularizerGradient errors c₂ Lp M (t ^ p) κ
+    hDecomposition hModel hTaylor hRegularizer hRelativeErrors
+
+/--
+Small-step direct-stationarity transfer for the fixed-threshold absolute
+oracle.  Under `t ≤ ρ`, every model, Taylor, regularizer, and absolute oracle
+term is put on the common scale `ρ^p`.  The conclusion has exactly the Run 02
+constant and is the algebraic core of the accessible small-step stopping
+certificate.  Analytic Taylor estimates and oracle realizability remain
+explicit input hypotheses.
+-/
+theorem absoluteAccuracyGradientTransfer_smallStep
+    {G : Type*} [NormedAddCommGroup G]
+    (p : ℕ)
+    (gNext gModel taylorRemainder regularizerGradient : G)
+    (errors : Fin p → G)
+    (c₂ Lp M ρ t : ℝ) (κ : Fin p → ℝ)
+    (ht : 0 ≤ t) (hSmall : t ≤ ρ)
+    (hc₂ : 0 ≤ c₂) (hLp : 0 ≤ Lp) (hM : 0 ≤ M)
+    (hκ : ∀ i, 0 ≤ κ i)
+    (hDecomposition :
+      gNext = gModel + taylorRemainder + regularizerGradient + ∑ i, errors i)
+    (hModel : ‖gModel‖ ≤ c₂ * t ^ p)
+    (hTaylor : ‖taylorRemainder‖ ≤
+      (Lp / (Nat.factorial p : ℝ)) * t ^ p)
+    (hRegularizer : ‖regularizerGradient‖ ≤
+      (M / (Nat.factorial p : ℝ)) * t ^ p)
+    (hErrors : ∀ i, ‖errors i‖ ≤
+      (κ i / (Nat.factorial i.1 : ℝ)) *
+        (ρ ^ (p - i.1) * t ^ i.1)) :
+    ‖gNext‖ ≤
+      (c₂ + Lp / (Nat.factorial p : ℝ) +
+        M / (Nat.factorial p : ℝ) +
+        ∑ i, κ i / (Nat.factorial i.1 : ℝ)) * ρ ^ p := by
+  have hPower : t ^ p ≤ ρ ^ p := pow_le_pow_left₀ ht hSmall _
+  have hModelρ : ‖gModel‖ ≤ c₂ * ρ ^ p :=
+    hModel.trans (mul_le_mul_of_nonneg_left hPower hc₂)
+  have hTaylorρ : ‖taylorRemainder‖ ≤
+      (Lp / (Nat.factorial p : ℝ)) * ρ ^ p :=
+    hTaylor.trans (mul_le_mul_of_nonneg_left hPower
+      (div_nonneg hLp (by positivity)))
+  have hRegularizerρ : ‖regularizerGradient‖ ≤
+      (M / (Nat.factorial p : ℝ)) * ρ ^ p :=
+    hRegularizer.trans (mul_le_mul_of_nonneg_left hPower
+      (div_nonneg hM (by positivity)))
+  have hAbsoluteErrorsρ : ∀ i, ‖errors i‖ ≤
+      (κ i / (Nat.factorial i.1 : ℝ)) * ρ ^ p := by
+    intro i
+    have hi : i.1 + 1 ≤ p := by omega
+    have hExponent : p - (i.1 + 1) + 1 = p - i.1 := by omega
+    have hBridge : ρ ^ (p - i.1) * t ^ i.1 ≤ ρ ^ p := by
+      have h := smallStep_fixedThreshold_powerBridge p (i.1 + 1) ρ t
+        (Nat.succ_le_succ (Nat.zero_le _)) hi ht hSmall
+      simpa [hExponent] using h
+    exact (hErrors i).trans (mul_le_mul_of_nonneg_left hBridge
+      (div_nonneg (hκ i) (by positivity)))
+  exact gradientTransfer_of_exactDecomposition p gNext gModel
+    taylorRemainder regularizerGradient errors c₂ Lp M (ρ ^ p) κ
+    hDecomposition hModelρ hTaylorρ hRegularizerρ hAbsoluteErrorsρ
+
+/--
+Algebraic compatibility of the two model certificates obtained from a strict
+nonzero witness for the augmented subproblem
+`q(u) = model(u) + c₁ * ‖u‖^(p+1)`.
+
+The first hypothesis is exactly `q(s) < q(0)` after using `q(0)=model(0)`.
+The gradient identity is the norm consequence of first-order stationarity of
+`q` at that witness.  If `c₂ > (p+1)c₁`, both desired strict certificates
+follow with the same step scale.  Existence of such a witness and the
+differential identity are deliberately not hidden in this algebraic lemma.
+-/
+theorem augmentedModel_strictWitness_certificates
+    (p : ℕ) (modelAtStep modelAtZero gradientNorm c₁ c₂ t : ℝ)
+    (ht : 0 < t)
+    (hAugmentedDecrease :
+      modelAtStep + c₁ * t ^ (p + 1) < modelAtZero)
+    (hGradientIdentity :
+      gradientNorm = ((p + 1 : ℕ) : ℝ) * c₁ * t ^ p)
+    (hCompatible : ((p + 1 : ℕ) : ℝ) * c₁ < c₂) :
+    modelAtStep < modelAtZero - c₁ * t ^ (p + 1) ∧
+      gradientNorm < c₂ * t ^ p := by
+  constructor
+  · linarith
+  · rw [hGradientIdentity]
+    exact mul_lt_mul_of_pos_right hCompatible (pow_pos ht p)
+
 end InexactTensor

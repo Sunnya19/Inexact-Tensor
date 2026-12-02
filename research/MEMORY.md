@@ -1,7 +1,7 @@
 # Research Memory
 
-Last completed cycle: 2
-Status: COMPLETED — global convergence and full algorithmic realizability remain `OPEN`.
+Last completed cycle: 3
+Status: COMPLETED — fixed-threshold first-order stationarity is `PROVED_ON_PAPER`; full cost accounting remains `OPEN`.
 
 ## Main objective
 
@@ -22,7 +22,10 @@ Lean verifies only scalar algebra and scalar degeneracy, not Taylor's theorem, t
 
 ## Next priority
 
-Specify a nontrivial vector/partial-contraction oracle model with zero-step termination, subproblem well-posedness, and uniform constants; then prove and formalize stationarity before attempting global convergence.
+Replace Run 03's logical rational enumeration and unit-cost certified oracle
+with an explicit finite-cost inner solver and primitive certificate-production
+model, then derive total oracle-plus-inner-work complexity without conflating it
+with the proved bundle count.
 
 ## Run 02 consolidation
 
@@ -31,3 +34,22 @@ Specify a nontrivial vector/partial-contraction oracle model with zero-step term
 - `PROVED_ON_PAPER`: compatibility gives `A=c_1+(M-L_p)/(p+1)!-sum kappa_r/r!`; conditional certified-sequence rate is `O(epsilon^(-(p+1)/p))` only.
 - `REJECTED`: geometric refine-and-resolve can fail to terminate at a stationary point; exact model minimization does not imply a uniform positive `c_1` (p=3 family). Full algorithm and oracle complexity are `OPEN`.
 - Reviewer Run 02: `APPROVE`; next obligation is a certified implementable oracle/acceptance/refinement mechanism with finite termination and cost accounting.
+
+## Run 03 consolidation
+
+- `PROVED_ON_PAPER`, `LEAN_PARTIAL`: fixed-target FRTM under the exact
+  assumptions in `runs/run_03/proof.md` terminates with epsilon-stationarity;
+  `rho=(epsilon/B)^(1/p)`, `delta_r=kappa_r rho^(p-r+1)`, and bundle bound
+  `floor((f(x0)-f_inf)/c1*(B/epsilon)^((p+1)/p))+1`.
+- The certified rational absolute tensor oracle is nonempty and genuinely
+  inexact, but stronger than ordinary floating-point evaluation.
+- Seven named auxiliary declarations are `LEAN_VERIFIED`; the full analytic
+  theorem, oracle realization, coercive minimizer, rational enumeration,
+  telescoping, and algorithm are `LEAN_PARTIAL`. Four builds: one failure,
+  three successes; axiom audit: only `propext`, `Classical.choice`, `Quot.sound`.
+- Reviewer initial verdict `REVISE` (sign and literature-version documentation),
+  final verdict `APPROVE` after one correction round.
+- `OPEN`: primitive certificate cost and inner rational-search cost; the bundle
+  count is not total computational complexity. No objective optimality or
+  iterate convergence follows. Next obligation is an explicit primitive cost
+  model and finite inner solver bound.

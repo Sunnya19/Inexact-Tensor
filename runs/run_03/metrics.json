@@ -1,0 +1,76 @@
+{
+  "run": 3,
+  "status": "completed",
+  "agents": {
+    "researcher": {
+      "model": "gpt-6-astra",
+      "calls": 1,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "skeptic": {
+      "model": "gpt-5.6-sol",
+      "calls": 1,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "prover": {
+      "model": "gpt-5.6-sol",
+      "calls": 1,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "reviewer": {
+      "model": "gpt-5.6-sol",
+      "calls": 1,
+      "followup_reassessment_turns": 1,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "memory": {
+      "model": "gpt-5.6-luna",
+      "calls": 1,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "role_launches_total": 5
+  },
+  "lean": {
+    "build_attempts": 4,
+    "successful_builds": 3,
+    "failed_builds": 1,
+    "axiom_audit_attempts": 1,
+    "successful_axiom_audits": 1,
+    "failed_axiom_audits": 0,
+    "verified_lemmas": [
+      "InexactTensor.largeStep_fixedThreshold_powerBridge",
+      "InexactTensor.smallStep_fixedThreshold_powerBridge",
+      "InexactTensor.weightedAbsoluteErrors_largeStep",
+      "InexactTensor.weightedAbsoluteErrors_smallStep",
+      "InexactTensor.absoluteAccuracyGradientTransfer_largeStep",
+      "InexactTensor.absoluteAccuracyGradientTransfer_smallStep",
+      "InexactTensor.augmentedModel_strictWitness_certificates"
+    ]
+  },
+  "review": {
+    "initial_verdict": "REVISE",
+    "targeted_correction_rounds": 1,
+    "final_verdict": "APPROVE"
+  },
+  "local_commits_created": 1,
+  "total_tokens": null,
+  "notes": [
+    "Agent calls count measured role launches, not internal model calls.",
+    "Researcher and Skeptic were launched independently and in parallel.",
+    "The Reviewer reassessment was one follow-up turn on the same role launch.",
+    "Per-agent and total token statistics were unavailable from the collaboration interface and are null.",
+    "Lean counts come from immutable run_03 exit-code files: four counted builds with codes 1,0,0,0 and one separate successful axiom audit.",
+    "The seven listed declarations are new in Run 03 and do not verify the full analytic theorem or algorithm.",
+    "The local commit count records the required final Run 03 commit. No push or merge was performed."
+  ]
+}

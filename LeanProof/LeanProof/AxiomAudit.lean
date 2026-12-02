@@ -17,3 +17,10 @@ kept separate from counted research-cycle builds.
 #print axioms InexactTensor.diagonalPowerBound_of_partialContractionBound
 #print axioms InexactTensor.pOne_gradientTransfer
 #print axioms InexactTensor.pOne_zeroStep_stationary
+#print axioms InexactTensor.largeStep_fixedThreshold_powerBridge
+#print axioms InexactTensor.smallStep_fixedThreshold_powerBridge
+#print axioms InexactTensor.weightedAbsoluteErrors_largeStep
+#print axioms InexactTensor.weightedAbsoluteErrors_smallStep
+#print axioms InexactTensor.absoluteAccuracyGradientTransfer_largeStep
+#print axioms InexactTensor.absoluteAccuracyGradientTransfer_smallStep
+#print axioms InexactTensor.augmentedModel_strictWitness_certificates

@@ -1,0 +1,30 @@
+Lean build attempt: 001
+Run directory: /home/sunnya/Study/inexact-tensor/runs/run_03
+Command: lake build
+Started (UTC): 2026-12-02T01:21:08Z
+
+✖ [9047/9049] Building LeanProof.Basic (2.5s)
+warning: LeanProof/Basic.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/Cli/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/batteries/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/Qq/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/aesop/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/proofwidgets/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/importGraph/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/plausible/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/packages/mathlib/.lake/build/lib/lean:/home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/lib/lean /home/sunnya/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/sunnya/Study/inexact-tensor/LeanProof/LeanProof/Basic.lean -o /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/lib/lean/LeanProof/Basic.olean -i /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/lib/lean/LeanProof/Basic.ilean -c /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/ir/LeanProof/Basic.c --setup /home/sunnya/Study/inexact-tensor/LeanProof/.lake/build/ir/LeanProof/Basic.setup.json --json
+error: LeanProof/Basic.lean:421:42: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑p
+ b := ↑↑i
+error: LeanProof/Basic.lean:443:42: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑p
+ b := ↑↑i
+Some required targets logged failures:
+- LeanProof.Basic
+error: build failed
+
+Finished (UTC): 2026-12-02T01:21:13Z
+Exit code: 1

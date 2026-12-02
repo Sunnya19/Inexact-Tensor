@@ -59,10 +59,11 @@ a stopping rule, a stationarity criterion, or a global complexity theorem.
   `D^p f` is `L_p`-Lipschitz on the segment `[x,x+s]` in the induced
   multilinear norm. Convexity and lower boundedness are unnecessary for that
   single-step value inequality.
-- **Future global theorem - CONJECTURE/OPEN:** finite-dimensional real normed or
-  Hilbert space, symmetric Fréchet derivatives through order `p`, uniform
-  `L_p`-Lipschitz regularity on every accepted segment, and
-  `f_inf > -infinity`. The exact geometry and norm compatibility require review.
+- **Run 03 global stationarity class - PROVED_ON_PAPER, LEAN_PARTIAL:**
+  Euclidean `R^n`, `f in C^p`, globally `L_p`-Lipschitz `D^p f` with
+  `L_p>=0`, `f>=f_inf`, and the certified computability assumptions in
+  `runs/run_03/proof.md`. Objective optimality and iterate convergence remain
+  `OPEN`.
 
 ## Inexact derivative oracle
 
@@ -82,6 +83,12 @@ a stopping rule, a stationarity criterion, or a global complexity theorem.
   With accepted-step quantifiers this yields the local gradient-transfer lemma
   in `runs/run_02/proof.md`. An implementable accuracy mechanism and accessible
   certificates are not yet established.
+- **Run 03 certified absolute oracle - PROVED_ON_PAPER for the stated oracle
+  class:** request `delta_r=kappa_r rho^(p-r+1)` before solving the model and
+  receive a rational symmetric tensor with an externally valid operator-error
+  certificate. This realizes the Run 02 accepted-step condition on large steps
+  and gives a direct stationarity certificate on small steps. Primitive
+  certificate-production cost remains `OPEN`.
 
 ## Approximate subproblem solution
 
@@ -89,9 +96,11 @@ a stopping rule, a stationarity criterion, or a global complexity theorem.
   above.
 - **Run 01 use - PROVED_ON_PAPER:** only the value-decrease certificate is needed
   for the accepted-step inequality.
-- **OPEN:** well-posedness of the regularized model, existence of a nonzero step
-  satisfying both certificates, a computable inner solver, uniformity of
-  `c_1,c_2,M`, acceptance logic, and a sound zero-step termination test.
+- **Run 03 - PROVED_ON_PAPER:** the augmented model
+  `q=m+c_1||s||^(p+1)` proves existence of a strict nonzero witness for both
+  original-model certificates when `c_2>(p+1)c_1`; rational density plus
+  decidable algebraic comparisons gives finite discovery. A useful explicit
+  arithmetic/iteration bound for that search remains `OPEN`.
 
 ## Run 02 established local result
 
@@ -130,16 +139,18 @@ Lean checks only the abstract scalar algebra and a scalar small-step obstruction
   stationarity is measured by `||grad f(x)||_* <= epsilon`, and Theorem 3 of
   `runs/run_02/proof.md` bounds the minimum gradient norm among `x_1,...,x_N`
   for a sequence already satisfying all uniform certificates.
-- **Implementable output rule - OPEN:** a specified algorithm must compute or
-  otherwise certify the returned index without inaccessible exact gradients.
+- **Run 03 implementable output rule - PROVED_ON_PAPER:** base stopping uses
+  `||G_1||+delta_1<=epsilon`; a step of length at most `rho` terminates via the
+  absolute-error gradient-transfer certificate. No inaccessible exact gradient
+  is queried.
 - Objective optimality would require convexity or another global structure;
   convergence of iterates would require additional assumptions. Neither is part
   of the current proved result.
 
-## Conditional global guarantee and complexity
+## Run 02 conditional global guarantee and complexity
 
-**PROVED_ON_PAPER as an implication for a pre-certified sequence; implementable
-algorithm and oracle complexity OPEN.** If all accepted steps satisfy the
+**PROVED_ON_PAPER as an implication for a pre-certified sequence; at the Run 02
+boundary the implementable algorithm was OPEN.** If all accepted steps satisfy the
 partial-contraction and model certificates with uniform constants, `A > 0`,
 and `f >= f_inf`, Theorem 3 of `runs/run_02/proof.md` gives
 
@@ -156,28 +167,43 @@ B=c_2+\frac{L_p+M}{p!}
 \]
 
 This gives `O(epsilon^(-(p+1)/p))` accepted steps for gradient-norm accuracy
-`epsilon`, conditional on the certified sequence. It does not count oracle,
-refinement, rejected-step, or inner-solver work and has not been shown to follow
-from an implementable algorithm.
+`epsilon`, conditional on the certified sequence. Run 03 subsequently derives
+the same-order certified-bundle bound for FRTM; neither result supplies bit,
+sample, tensor-arithmetic, or practical inner-solver complexity.
 
-## Necessary but unproved prerequisites
+## Remaining unproved prerequisites for total computational complexity
 
-- A nonempty, nontrivial oracle class satisfying the strengthened accuracy model.
-- An algorithm that requests only available information and enforces the model.
-- Existence and computability of certified approximate subproblem steps.
-- A correct zero-step termination rule.
-- Uniform regularity and descent constants, plus a lower objective bound.
-- Lean formalization of the gradient Taylor estimate and telescoping theorem.
-- Oracle-complexity accounting, not only accepted-iteration complexity.
-- Comparison with exact theorem statements in the closest literature and a
-  standard-reduction check.
+- A cost function or concrete implementation for each certified derivative
+  request at tolerance `delta_r`.
+- An explicit arithmetic/iteration bound for the inner solver replacing the
+  logical rational enumeration.
+- Lean formalization of the gradient Taylor estimate, augmented witness,
+  complete loop, and telescoping/call-count theorem.
+- Additional structure for objective optimality or iterate convergence.
 
 ## Source versus proposed strengthening
 
 The source uses only scalar diagonal errors and asserts preservation of one-step
 decrease after an unspecified unweighted shift. Run 01 proves the precise weighted
 shift for an accepted step and shows why the literal uniform reading and the
-stationarity inference fail. The partial-contraction oracle model, lower bound,
-termination rule, output definition, and complexity statement are proposed
-strengthenings. They must be presented as additional assumptions and open proof
-obligations, not as consequences already contained in the slides.
+stationarity inference fail. Run 03 proves a theorem only after adding a
+certified absolute oracle, lower bound, augmented inner search, termination rule,
+and output definition. These are additional assumptions, not consequences of
+the slides; their primitive and arithmetic costs remain open.
+
+## Run 03 fixed-threshold specification
+
+Run 03 adds a paper-proved (`PROVED_ON_PAPER`) FRTM theorem under explicit
+computability assumptions: rational iterates and symmetric rational tensor
+returns, externally certified absolute operator errors, positive algebraic
+targets, and decidable strict real-algebraic comparisons. With `Lp>=0`,
+`c1>0`, `kappa_r>0`, `c2>(p+1)c1`, set
+`M=Lp+(p+1)! sum kappa_r/r!`,
+`B=c2+(Lp+M)/p!+sum kappa_r/(r-1)!`,
+`rho=(epsilon/B)^(1/p)`, and `delta_r=kappa_r rho^(p-r+1)`. Base stopping,
+strict model tests, and the `<=rho`/`>rho` split yield epsilon-stationarity and
+the bundle bound in `runs/run_03/proof.md`. The bundle count is not total
+computational complexity. Full theorem status is `LEAN_PARTIAL`; the seven
+auxiliary declarations in `runs/run_03/lean_report.md` are `LEAN_VERIFIED` only
+for exact algebraic/norm statements. Primitive oracle cost, inner enumeration
+cost, objective optimality, and iterate convergence remain `OPEN`.

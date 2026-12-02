@@ -2,10 +2,10 @@
 
 ## State
 
-- Last completed cycle: **2**.
-- Current research status: **OPEN** - global convergence and an implementable oracle have not been proved.
-- Current mathematical goal: establish a realizable global stationarity theorem
-  for an inexact regularized tensor method of order `p`.
+- Last completed cycle: **3**.
+- Current research status: **OPEN** - Run 03 proves a realizable fixed-threshold stationarity mechanism on paper, but primitive oracle and inner-search costs remain open.
+- Current mathematical goal: attach explicit primitive-oracle and inner-solver
+  costs to the realizable Run 03 stationarity theorem.
 
 ## Run 02 proof obligation (closed)
 
@@ -81,18 +81,42 @@ convergence of iterates, or existence of a computable admissible step.
 - **PROVED_ON_PAPER:** conditional accepted-step rate `O(epsilon^(-(p+1)/p))` for an already certified sequence with uniform `A>0`, `B`, and lower-bounded objective; this is not algorithmic complexity.
 - **LEAN_PARTIAL:** seven declarations in `LeanProof/LeanProof/Basic.lean`: `gradientTransfer_of_exactDecomposition`, `covectorGradientTransfer`, `diagonalScalarBound_of_partialContractionBound`, `diagonalPowerBound_of_partialContractionBound`, `zeroStep_stationary_of_covectorDecomposition`, `pOne_gradientTransfer`, `pOne_zeroStep_stationary`. Axiom audit found only `propext`, `Classical.choice`, `Quot.sound`.
 
-## Unresolved obstacles
+## Run 03 completed obligation
 
-- Realizability and nontriviality of the partial-contraction oracle bound.
-- A zero-step termination rule that certifies true stationarity.
-- Existence and computability of a step satisfying both model certificates.
-- Uniform constants and lower boundedness needed for telescoping.
-- A complete iteration and oracle-complexity theorem for a specified algorithm.
-- Primary-source comparison beyond the targeted Run 01 review.
-- Lean formalization of Taylor remainders, tensor contractions, and the full
-  analytic statement.
-- Implementable certified oracle/acceptance mechanism, finite refinement, and
-  oracle complexity remain the next mandatory obligation.
+**PROVED_ON_PAPER; Lean status LEAN_PARTIAL.** Under the exact assumptions in
+`runs/run_03/proof.md` (Euclidean space, (f\in C^p), globally Lipschitz
+`D^p`, lower-bounded objective, (L_p\ge0), (c_1,\kappa_r>0), and
+`c2>(p+1)c1`), fixed-target FRTM uses
+`rho=(epsilon/B)^(1/p)` and `delta_r=kappa_r rho^(p-r+1)` and terminates with
+`||Df(z)||_* <= epsilon`. Here
+`M=Lp+(p+1)! sum kappa_r/r!` and
+`B=c2+(Lp+M)/p!+sum kappa_r/(r-1)!`; the bundle bound is
+`floor((f(x0)-f_inf)/c1 * (B/epsilon)^((p+1)/p))+1`.
+
+This is not bit/sample/total complexity. Geometric refinement is finite, but
+certificate-production and rational-search costs are **OPEN**. No objective
+optimality or iterate convergence is claimed. Reviewer initial **REVISE**
+(missing `Lp>=0`, mixed Agafonov version numbering), final **APPROVE** after
+one correction round. Seven new declarations are **LEAN_VERIFIED** only as
+auxiliary lemmas: `largeStep_fixedThreshold_powerBridge`,
+`smallStep_fixedThreshold_powerBridge`, `weightedAbsoluteErrors_largeStep`,
+`weightedAbsoluteErrors_smallStep`,
+`absoluteAccuracyGradientTransfer_largeStep`,
+`absoluteAccuracyGradientTransfer_smallStep`, and
+`augmentedModel_strictWitness_certificates`. Four counted builds: 001 failed,
+002--004 succeeded; separate axiom audit succeeded with only `propext`,
+`Classical.choice`, `Quot.sound`.
+
+## Remaining obstacles after Run 03
+
+- A primitive bit/sample cost for producing each certified tensor at the
+  requested absolute tolerance.
+- A practically useful inner solver with an explicit arithmetic/iteration
+  bound; rational density currently proves finite discovery only.
+- Lean formalization of Taylor remainders, coercive-minimizer existence,
+  rational-search termination, telescoping, and the complete FRTM theorem.
+- Objective optimality and convergence of iterates, which do not follow from
+  first-order stationarity without additional structure.
 
 ## Rejected approaches
 
@@ -106,19 +130,22 @@ convergence of iterates, or existence of a computable admissible step.
 
 ## Next concrete step
 
-In the next authorized research cycle, specify and prove an implementable
-certified oracle, acceptance rule, and finite positive-tolerance refinement
-mechanism (including a nonterminal step lower bound), then combine it with the
-Run 01 decrease lemma. Run 02 Reviewer verdict: **APPROVE**, with the stated
-realizability and complexity boundary.
+Next exact proof obligation: supply a certified primitive cost model and a
+constructive finite inner solver (with an explicit bound on rational candidates)
+for the Run 03 FRTM targets, then derive total oracle/inner-work complexity
+without changing the fixed-threshold stationarity theorem. Do not infer this
+from the bundle count alone. Run 03 Reviewer verdict: **APPROVE** after one
+targeted correction round; Run 02 remains **APPROVE**.
 
 ## Lean status
 
 Run 01 recorded four counted builds: three failures and one success. The successful
 build checks three scalar declarations in `LeanProof/LeanProof/Basic.lean`.
 Run 02 recorded two further counted builds, both successful, plus one successful
-separate axiom audit. Seven new declarations check the finite-sum/covector core,
-the diagonal bridge, the conditional zero-step result, and the `p=1` algebra.
-The complete analytic gradient-transfer theorem and every global algorithmic
-theorem remain unformalized, so their Lean status is `LEAN_PARTIAL`/`OPEN` as
-specified in `runs/run_02/lean_report.md`.
+separate axiom audit. Seven Run 02 declarations check the finite-sum/covector
+core, the diagonal bridge, the conditional zero-step result, and the `p=1`
+algebra. Run 03 recorded four builds (one failure followed by three successes)
+and one successful separate axiom audit; seven further declarations verify the
+fixed-threshold algebraic/norm core. The complete FRTM analytic and algorithmic
+theorem remains unformalized and therefore `LEAN_PARTIAL`, exactly as stated in
+`runs/run_03/lean_report.md`.

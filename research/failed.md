@@ -25,3 +25,16 @@ Every future entry must preserve:
 - the reason it failed;
 - a counterexample, when one is available;
 - the research-cycle number.
+
+## Run 03 boundaries and unsuccessful claims
+
+- `REJECTED`: treating the certified-bundle bound as total computational
+  complexity; primitive tensor-production costs are unspecified.
+- `REJECTED`: claiming an explicit inner-solver cost from coercivity and
+  rational density alone; these give logical finite discovery only.
+- `REJECTED`: obtaining uniform positive `c1` from an arbitrary global
+  minimizer of the unaugmented model; the p=3 family still has ratio tending
+  to zero.
+- `REJECTED`: sending a short step back to step-dependent refinement; the
+  stationary `f=0` counterexample persists. Run 03 succeeds only because every
+  step `<=rho` is terminal via a direct certificate.
