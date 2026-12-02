@@ -30,3 +30,7 @@ kept separate from counted research-cycle builds.
 #print axioms InexactTensor.absoluteToRelative_gradientCertificate
 #print axioms InexactTensor.strictDescent_failureCount
 #print axioms InexactTensor.strictDescent_testCount
+#print axioms InexactTensor.combinedGradientState_errorBudget
+#print axioms InexactTensor.failedDyadicGradientTest_fixedDecrease
+#print axioms InexactTensor.fixedDyadic_outerSum
+#print axioms InexactTensor.cubicDenominatorExponent_closedForm

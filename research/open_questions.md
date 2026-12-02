@@ -62,3 +62,16 @@ rational growth, sharp practical rates, full Lean analytic/loop formalization,
 objective optimality, and iterate convergence. Exact next obligation: establish
 a certified bit-cost/oracle model, or prove that none follows from the present
 smooth assumptions, without promoting the unit-rational hand-count.
+
+## Run 05 open questions
+
+- Full Lean formalization of the fixed-grid invariant, valuation argument,
+  height calculus, polynomial oracle, and bit-work theorem.
+- Sharper bit rates and certified coefficient rounding; comparison with exact
+  real-algebraic sampling remains unresolved.
+- Universal smooth-oracle, stochastic/sample, floating-point, objective
+  optimality, and iterate-convergence results remain `OPEN`.
+
+Exact next proof obligation: formalize the fixed-grid invariant and
+valuation/height lemmas without upgrading the four verified kernels to the
+full theorem.

@@ -742,4 +742,95 @@ theorem strictDescent_testCount
   have hCount := strictDescent_failureCount q N D d hd hInitial hLower hDecrease
   exact Nat.add_le_add_right (Nat.le_floor hCount.le) 1
 
+/-! ## Fixed-dyadic rounding and rational-growth kernels -/
+
+/--
+The two error budgets used by the Run 05 fixed-dyadic update fit inside the
+Run 04 total error budget.  `gradientError` is the error in the computed
+gradient, while `stateError / h` is the effective gradient error introduced
+by rounding the updated state.
+-/
+theorem combinedGradientState_errorBudget
+    (gradientError stateError h τ : ℝ)
+    (hh : 0 < h)
+    (hGradient : gradientError ≤ τ / 8)
+    (hState : stateError ≤ h * τ / 8) :
+    gradientError + stateError / h ≤ τ / 4 := by
+  have hStateScaled : stateError / h ≤ τ / 8 := by
+    apply (div_le_iff₀ hh).2
+    nlinarith
+  linarith
+
+/--
+Failure of the Run 05 fixed-dyadic stopping test gives the exact decrease
+constant `21/128`.  The approximation error controlling the test is only
+`τ/8`; the effective update error also includes state rounding and is at most
+`τ/4`.  Keeping these as separate hypotheses mirrors the paper proof and
+prevents the stronger gradient separation from being inferred from the wrong
+error budget.
+-/
+theorem failedDyadicGradientTest_fixedDecrease
+    (qNext qCurrent h τ gNorm approximationError effectiveError vNorm : ℝ)
+    (hh : 0 < h) (hτ : 0 < τ)
+    (hg : 0 ≤ gNorm)
+    (_hApproxNonneg : 0 ≤ approximationError)
+    (hEffectiveNonneg : 0 ≤ effectiveError)
+    (hFailed : 3 * τ / 4 < vNorm)
+    (hTriangle : vNorm ≤ gNorm + approximationError)
+    (hApproximation : approximationError ≤ τ / 8)
+    (hEffective : effectiveError ≤ τ / 4)
+    (hDecrease :
+      qNext ≤ qCurrent - h / 2 * (gNorm ^ 2 - effectiveError ^ 2)) :
+    qNext < qCurrent - 21 * h * τ ^ 2 / 128 := by
+  have hGradient : 5 * τ / 8 < gNorm := by
+    linarith
+  have hSquareGap :
+      21 * τ ^ 2 / 64 < gNorm ^ 2 - effectiveError ^ 2 := by
+    nlinarith
+  have hScaled := mul_lt_mul_of_pos_left hSquareGap hh
+  nlinarith
+
+/--
+A rational initial coordinate plus any finite sum of increments on one fixed
+dyadic grid has a common denominator `B * 2^t`, independent of the number of
+increments.  The integer numerator may grow, but the denominator exponent
+does not accumulate across outer iterations.
+-/
+theorem fixedDyadic_outerSum
+    {ι : Type*} (s : Finset ι) (A B : ℤ) (z : ι → ℤ) (t : ℕ)
+    (hB : B ≠ 0) :
+    (A : ℚ) / (B : ℚ) + (∑ i ∈ s, (z i : ℚ) / (2 : ℚ) ^ t) =
+      ((A : ℚ) * (2 : ℚ) ^ t +
+        (B : ℚ) * (∑ i ∈ s, (z i : ℚ))) /
+        ((B : ℚ) * (2 : ℚ) ^ t) := by
+  have hBq : (B : ℚ) ≠ 0 := by
+    exact_mod_cast hB
+  have hTwoPow : (2 : ℚ) ^ t ≠ 0 := by
+    positivity
+  rw [← Finset.sum_div]
+  field_simp [hBq, hTwoPow]
+
+/--
+Closed form for the denominator-exponent recurrence in the Run 05 quartic
+example.  The paper indexes the first exact update by `j = 1`, hence the
+exponent is `5 * 3^(j-1) - 1`.
+-/
+theorem cubicDenominatorExponent_closedForm
+    (k : ℕ → ℤ)
+    (hOne : k 1 = 4)
+    (hRecurrence : ∀ j, 1 ≤ j → k (j + 1) = 3 * k j + 2) :
+    ∀ j, 1 ≤ j → k j = 5 * (3 : ℤ) ^ (j - 1) - 1 := by
+  intro j hj
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
+  induction m with
+  | zero => simpa using hOne
+  | succ m ih =>
+      have ih' := ih (by omega)
+      rw [show 1 + m - 1 = m by omega] at ih'
+      rw [show 1 + (m + 1) - 1 = m + 1 by omega]
+      rw [show 1 + (m + 1) = (1 + m) + 1 by omega]
+      rw [hRecurrence (1 + m) (by omega)]
+      rw [ih', pow_succ]
+      ring
+
 end InexactTensor

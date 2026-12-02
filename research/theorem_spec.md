@@ -223,3 +223,14 @@ unit-rational complexity theorem; the hand-count is not a bit/sample bound.
 The rational polynomial oracle (8.2) is a concrete narrow implementation.
 The six Lean kernels are `LEAN_VERIFIED`, but the complete theorem is
 `LEAN_PARTIAL`. Bit/sample/universal-oracle complexity remains `OPEN`.
+
+## Run 05 extension
+
+The certified bit-complexity theorem is restricted to sparse rational
+polynomials of degree `d<=p+1`, dense ordered derivative tensors, exact
+rational-pair arithmetic, and oracle (5.10), with valid lower-bound and
+smoothness constants supplied as promises. The fixed-grid condition is
+`n2^(-t)<=h tau/8`; the exact statement and explicit epsilon-dependent
+constants are in `runs/run_05/proof.md`, Theorems 5.1 and 5.4. Status:
+`PROVED_ON_PAPER; LEAN_PARTIAL`. It must not be generalized to generic smooth,
+compressed, floating-point, or stochastic models.

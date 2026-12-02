@@ -1,0 +1,71 @@
+{
+  "run": 5,
+  "status": "completed",
+  "agents": {
+    "researcher": {
+      "model": "gpt-6-astra",
+      "calls": 2,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "skeptic": {
+      "model": "gpt-5.6-sol",
+      "calls": 1,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "prover": {
+      "model": "gpt-5.6-sol",
+      "calls": 1,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "reviewer": {
+      "model": "gpt-5.6-sol",
+      "calls": 1,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "memory": {
+      "model": "gpt-5.6-luna",
+      "calls": 1,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "role_launches_total": 6
+  },
+  "lean": {
+    "build_attempts": 4,
+    "successful_builds": 2,
+    "failed_builds": 2,
+    "axiom_audit_attempts": 1,
+    "successful_axiom_audits": 1,
+    "failed_axiom_audits": 0,
+    "verified_lemmas": [
+      "InexactTensor.combinedGradientState_errorBudget",
+      "InexactTensor.failedDyadicGradientTest_fixedDecrease",
+      "InexactTensor.fixedDyadic_outerSum",
+      "InexactTensor.cubicDenominatorExponent_closedForm"
+    ]
+  },
+  "review": {
+    "initial_verdict": "APPROVE",
+    "targeted_correction_rounds": 0,
+    "final_verdict": "APPROVE"
+  },
+  "local_commits_created": 1,
+  "total_tokens": null,
+  "notes": [
+    "Researcher and Skeptic began independently. The first Researcher call ended at the usage limit before saving any artifact; one recovery call completed the same assigned phase. Skeptic, Prover, Reviewer, and Memory each completed one call.",
+    "Role-launch total counts the interrupted Researcher call and its recovery call separately. Internal model-call counts are unavailable.",
+    "Lean counts come from immutable Run 05 logs: attempts 001 and 002 failed; attempts 003 and 004 succeeded. One separate axiom audit succeeded.",
+    "Reviewer returned APPROVE on the initial review, so no targeted correction round occurred.",
+    "Per-role and total token counts are unavailable and remain null; no values were estimated from text length.",
+    "One required local Run 05 commit is recorded; no push, merge, or rebase is performed."
+  ]
+}

@@ -43,3 +43,12 @@ Every future entry must preserve:
 
 - `REJECTED`: coefficient-independent fixed-step gradient descent; the scaled p=2 recurrence diverges. Run 04 requires coefficient-aware local `h`.
 - `OPEN`: the dense hand-count cannot be transferred to bit, sparse/compressed, floating-point, or universal smooth-oracle models without new assumptions.
+
+## Run 05 boundaries
+
+- `REJECTED`: exact nonlinear rational state updates do not have polynomial
+  denominator-bit growth; examples in Proposition 5.2 and the Skeptic report.
+- `REJECTED`: final-only or arbitrary fixed-precision rounding does not
+  preserve strict certificates without a slack-dependent mesh.
+- `OPEN`: no algorithm-independent lower bound against all inner solvers is
+  claimed; no polynomial-time conclusion follows from (5.19).

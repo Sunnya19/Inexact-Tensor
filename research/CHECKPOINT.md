@@ -2,10 +2,11 @@
 
 ## State
 
-- Last completed cycle: **4**.
-- Current research status: **COMPLETED** - Run 04 proves on paper a constructive rounded-gradient inner solver and conditional unit-rational total-work bound; bit/sample/universal-oracle complexity remain open.
-- Current mathematical goal: extend the approved unit-rational Run 04 bound to
-  certified bit complexity or a broader explicitly represented oracle class.
+- Last completed cycle: **5**.
+- Current research status: **COMPLETED** - Run 05 proves on paper a representation-specific certified bit-work upper bound and exact-denominator obstruction; broader bit/sample/universal-oracle complexity remains open.
+- Current mathematical goal: formalize the Run 05 fixed-grid invariant and
+  valuation/height lemmas, or sharpen the certified bit bound for a broader
+  explicitly represented oracle class without claiming a universal smooth oracle.
 
 ## Run 02 proof obligation (closed)
 
@@ -166,3 +167,16 @@ Run 04 recorded two successful counted builds and two successful separate
 axiom audits. Six new declarations verify only rounded-descent algebra, the
 strict relative certificate, and telescoping counts. The complete inner loop,
 oracle implementation, and total-work theorem remain `LEAN_PARTIAL`.
+
+## Run 05 completed obligation
+
+**PROVED_ON_PAPER; Lean status LEAN_PARTIAL.** Fixed dyadic state rounding,
+exact denominator obstruction, explicit height bounds, and the represented
+rational-polynomial bit theorem are recorded in `runs/run_05`. The four
+verified kernels are `combinedGradientState_errorBudget`,
+`failedDyadicGradientTest_fixedDecrease`, `fixedDyadic_outerSum`, and
+`cubicDenominatorExponent_closedForm`. Reviewer: **APPROVE**, no correction.
+
+**Exact next proof obligation:** formalize the fixed-grid invariant and the
+valuation/height lemmas while preserving the boundary between these kernels
+and Theorems 5.1--5.4. No polynomial bit bound is established.

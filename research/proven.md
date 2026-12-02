@@ -38,6 +38,17 @@ analytic or algorithmic theorem is `LEAN_VERIFIED`.
 
 Successful Lean verification of an auxiliary lemma must never be reported as verification of the full theorem unless the full theorem itself has been formalized and checked.
 
+## Run 05
+
+1. **Fixed-grid rounded solver — `PROVED_ON_PAPER`, `LEAN_PARTIAL`.** Theorem
+   5.1 preserves strict certificates and the Run 04 test bound under
+   `n2^(-t)<=h tau/8`.
+2. **Rational-growth and bit theorem — `PROVED_ON_PAPER`, `LEAN_PARTIAL`.**
+   Propositions 5.2--5.3 and Theorem 5.4 establish exact denominator examples,
+   explicit heights, and (5.19)--(5.20) for the stated polynomial contract.
+3. **Four kernels — `LEAN_VERIFIED`.** Exact names are in
+   `runs/run_05/lean_report.md`; the complete analytic/bit theorem is not.
+
 ## Run 04
 
 1. **Constructive rounded-gradient inner solver — `PROVED_ON_PAPER`, `LEAN_PARTIAL`.** Under the exact constants in `runs/run_04/proof.md`, termination is at most `floor(32D/(3h tau^2))+1` tests and both strict FRTM certificates hold.

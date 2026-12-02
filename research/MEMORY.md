@@ -1,7 +1,7 @@
 # Research Memory
 
-Last completed cycle: 4
-Status: COMPLETED — fixed-threshold stationarity and constructive unit-rational Run 04 cost are `PROVED_ON_PAPER`; bit/sample/universal-oracle complexity remains `OPEN`.
+Last completed cycle: 5
+Status: COMPLETED — Run 05 fixed-grid bit analysis is `PROVED_ON_PAPER; LEAN_PARTIAL` for the stated rational-polynomial representation; broader bit/sample/universal-oracle complexity remains `OPEN`.
 
 ## Main objective
 
@@ -62,3 +62,19 @@ counts with bit or sample complexity.
 - Six declarations are `LEAN_VERIFIED`; 2/2 counted builds and 2/2 axiom audits succeeded; only `propext`, `Classical.choice`, `Quot.sound` remain.
 - Reviewer verdict `APPROVE`, no correction round. Hand-count is dense ordered-tensor/unit-rational only and `A_bound_setup` remains explicit.
 - `OPEN`: bit/rational growth, sample complexity, universal smooth oracle, sharp rates, full Lean analytic/loop formalization, objective optimality, iterate convergence.
+
+## Run 05 consolidation
+
+- **PROVED_ON_PAPER; LEAN_PARTIAL:** Theorem 5.1 fixed dyadic state rounding
+  (`n2^(-t)<=h tau/8`) preserves strict certificates and the inner-test bound.
+- **PROVED_ON_PAPER; LEAN_PARTIAL:** Proposition 5.2 gives denominator growth
+  `k_j=5·3^(j-1)-1`; the independent example has `B_{j+1}=972B_j^3`.
+- **PROVED_ON_PAPER; LEAN_PARTIAL:** Proposition 5.3 and Theorem 5.4 give
+  explicit heights and bit work for sparse rational polynomials of degree at
+  most `p+1`, dense tensors, and oracle (5.10). Formula (5.21) is coarse;
+  no polynomial-time or novelty claim is made.
+- **LEAN_VERIFIED:** `combinedGradientState_errorBudget`,
+  `failedDyadicGradientTest_fixedDecrease`, `fixedDyadic_outerSum`,
+  `cubicDenominatorExponent_closedForm`. Reviewer **APPROVE**, no correction.
+- **OPEN:** full analytic/valuation/height Lean formalization, broader oracles,
+  sharper rates, floating-point/stochastic models, optimality and iterate convergence.
