@@ -37,3 +37,9 @@ analytic or algorithmic theorem is `LEAN_VERIFIED`.
 3. **Lean boundary.** `LEAN_PARTIAL` in `runs/run_02/lean_report.md`; seven declarations are listed there, with no forbidden axioms/placeholders.
 
 Successful Lean verification of an auxiliary lemma must never be reported as verification of the full theorem unless the full theorem itself has been formalized and checked.
+
+## Run 04
+
+1. **Constructive rounded-gradient inner solver — `PROVED_ON_PAPER`, `LEAN_PARTIAL`.** Under the exact constants in `runs/run_04/proof.md`, termination is at most `floor(32D/(3h tau^2))+1` tests and both strict FRTM certificates hold.
+2. **Conditional total unit-rational complexity — `PROVED_ON_PAPER`, `LEAN_PARTIAL`.** Formula (7.5) combines Run 03's `Q,Z` with supplied derivative costs and explicit dense arithmetic bounds; (8.2) is narrow polynomial-oracle evidence.
+3. **Six Lean kernels — `LEAN_VERIFIED`.** Exact names and boundary are in `runs/run_04/lean_report.md`; this does not verify the full theorem.

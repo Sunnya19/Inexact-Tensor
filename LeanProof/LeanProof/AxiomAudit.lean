@@ -24,3 +24,9 @@ kept separate from counted research-cycle builds.
 #print axioms InexactTensor.absoluteAccuracyGradientTransfer_largeStep
 #print axioms InexactTensor.absoluteAccuracyGradientTransfer_smallStep
 #print axioms InexactTensor.augmentedModel_strictWitness_certificates
+#print axioms InexactTensor.approximateGradient_descent_decrease
+#print axioms InexactTensor.failedApproxGradientTest_fixedDecrease
+#print axioms InexactTensor.stepNorm_lowerBound_of_gradientSeparation
+#print axioms InexactTensor.absoluteToRelative_gradientCertificate
+#print axioms InexactTensor.strictDescent_failureCount
+#print axioms InexactTensor.strictDescent_testCount

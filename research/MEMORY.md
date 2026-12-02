@@ -1,7 +1,7 @@
 # Research Memory
 
-Last completed cycle: 3
-Status: COMPLETED — fixed-threshold first-order stationarity is `PROVED_ON_PAPER`; full cost accounting remains `OPEN`.
+Last completed cycle: 4
+Status: COMPLETED — fixed-threshold stationarity and constructive unit-rational Run 04 cost are `PROVED_ON_PAPER`; bit/sample/universal-oracle complexity remains `OPEN`.
 
 ## Main objective
 
@@ -22,10 +22,11 @@ Lean verifies only scalar algebra and scalar degeneracy, not Taylor's theorem, t
 
 ## Next priority
 
-Replace Run 03's logical rational enumeration and unit-cost certified oracle
-with an explicit finite-cost inner solver and primitive certificate-production
-model, then derive total oracle-plus-inner-work complexity without conflating it
-with the proved bundle count.
+Run 04 replaced Run 03's rational enumeration by a finite rounded-GD solver
+and composed a conditional unit-rational work bound. Next, bound rational bit
+growth and certificate production for a broader explicit representation, or
+prove an appropriate impossibility boundary; do not conflate rational-operation
+counts with bit or sample complexity.
 
 ## Run 02 consolidation
 
@@ -53,3 +54,11 @@ with the proved bundle count.
   count is not total computational complexity. No objective optimality or
   iterate convergence follows. Next obligation is an explicit primitive cost
   model and finite inner solver bound.
+
+## Run 04 consolidation
+
+- `PROVED_ON_PAPER`, `LEAN_PARTIAL`: rounded rational GD with explicit `R,G,L,h,b,ell,tau,D` terminates within `floor(32D/(3h tau^2))+1` tests and returns both strict FRTM certificates (`runs/run_04/proof.md`, Theorem 1).
+- `PROVED_ON_PAPER`, `LEAN_PARTIAL`: conditional total unit-rational work bound (7.5); polynomial oracle (8.2) is concrete only for the declared rational-polynomial representation.
+- Six declarations are `LEAN_VERIFIED`; 2/2 counted builds and 2/2 axiom audits succeeded; only `propext`, `Classical.choice`, `Quot.sound` remain.
+- Reviewer verdict `APPROVE`, no correction round. Hand-count is dense ordered-tensor/unit-rational only and `A_bound_setup` remains explicit.
+- `OPEN`: bit/rational growth, sample complexity, universal smooth oracle, sharp rates, full Lean analytic/loop formalization, objective optimality, iterate convergence.

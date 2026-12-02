@@ -1,20 +1,20 @@
 # Open Questions
 
-1. `PROVED_ON_PAPER` in Run 03 for a certified rational absolute-error oracle:
-   the fixed-target quantifiers are nontrivial and implementable. `OPEN`: give a
-   primitive bit/sample cost for producing each certificate.
+1. `PROVED_ON_PAPER` in Run 04: rational polynomials admit the concrete
+   certified cost (8.2). `OPEN`: give bit/sample costs for a broader explicit
+   function representation; smoothness alone does not supply such an oracle.
 2. `PROVED_ON_PAPER` in Runs 02–03: fixed absolute operator bounds imply the
    needed partial contractions on large steps and direct stationarity on small
    steps. Full analytic Lean formalization remains `OPEN`.
-3. `PROVED_ON_PAPER` in Run 03: augmented-model strict feasibility plus rational
-   density gives a finite admissible-step search. `OPEN`: replace it with a
-   useful inner solver and an explicit arithmetic/iteration bound.
+3. `PROVED_ON_PAPER` in Run 04: rounded rational GD replaces density search and
+   has an explicit test/unit-rational operation bound. `OPEN`: practical sharp
+   rates, bit growth, and a full Lean verification of the loop.
 4. `PROVED_ON_PAPER` in Run 03: the stated uniform assumptions give global
    first-order epsilon-stationarity. `OPEN`: objective convergence under weaker
    assumptions, objective optimality, and iterate convergence.
-5. `PROVED_ON_PAPER` in Run 03: the specified algorithm needs
-   `O(epsilon^(-(p+1)/p))` certified derivative bundles. `OPEN`: combine a
-   primitive oracle cost and inner-solver cost into total complexity.
+5. `PROVED_ON_PAPER` in Run 04: formula (7.5) combines the Run 03 bundle count,
+   supplied `C_r`, and uniform inner work in the unit-rational model. `OPEN`:
+   total bit, floating-point, or stochastic sample complexity.
 6. `OPEN`: What additional structure yields objective optimality or convergence
    of the full iterate sequence?
 7. `PROVED_ON_PAPER` as a primary-source comparison in Run 03: the exponent and
@@ -53,3 +53,12 @@ convergence, full Taylor/coercivity formalization, and any novelty claim (the
 exponent is standard in the reviewed literature). Exact next proof obligation:
 add (i)--(ii), then derive (iii) without conflating it with the existing
 certified-bundle bound.
+
+## Run 04 boundary and next obligation
+
+Reviewer verdict: **APPROVE**, no correction round. The full theorem is
+`LEAN_PARTIAL`; bit/sample/universal-oracle complexity is `OPEN`. Also open are
+rational growth, sharp practical rates, full Lean analytic/loop formalization,
+objective optimality, and iterate convergence. Exact next obligation: establish
+a certified bit-cost/oracle model, or prove that none follows from the present
+smooth assumptions, without promoting the unit-rational hand-count.

@@ -38,3 +38,8 @@ Every future entry must preserve:
 - `REJECTED`: sending a short step back to step-dependent refinement; the
   stationary `f=0` counterexample persists. Run 03 succeeds only because every
   step `<=rho` is terminal via a direct certificate.
+
+## Run 04 boundaries
+
+- `REJECTED`: coefficient-independent fixed-step gradient descent; the scaled p=2 recurrence diverges. Run 04 requires coefficient-aware local `h`.
+- `OPEN`: the dense hand-count cannot be transferred to bit, sparse/compressed, floating-point, or universal smooth-oracle models without new assumptions.

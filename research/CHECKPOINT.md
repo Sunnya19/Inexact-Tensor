@@ -2,10 +2,10 @@
 
 ## State
 
-- Last completed cycle: **3**.
-- Current research status: **OPEN** - Run 03 proves a realizable fixed-threshold stationarity mechanism on paper, but primitive oracle and inner-search costs remain open.
-- Current mathematical goal: attach explicit primitive-oracle and inner-solver
-  costs to the realizable Run 03 stationarity theorem.
+- Last completed cycle: **4**.
+- Current research status: **COMPLETED** - Run 04 proves on paper a constructive rounded-gradient inner solver and conditional unit-rational total-work bound; bit/sample/universal-oracle complexity remain open.
+- Current mathematical goal: extend the approved unit-rational Run 04 bound to
+  certified bit complexity or a broader explicitly represented oracle class.
 
 ## Run 02 proof obligation (closed)
 
@@ -128,14 +128,27 @@ auxiliary lemmas: `largeStep_fixedThreshold_powerBridge`,
 - `REJECTED`: infer objective decrease from model decrease without requiring the
   corrected coefficient to be positive; exact-oracle counterexamples exist.
 
+## Run 04 completed obligation
+
+**PROVED_ON_PAPER; Lean status LEAN_PARTIAL.** Under the Run 03 assumptions and
+the explicit constants in `runs/run_04/proof.md`, rounded rational gradient
+descent terminates in `floor(32D/(3 h tau^2))+1` tests and returns both strict
+FRTM certificates. Formula (7.5) is the conditional total unit-rational bound;
+the polynomial oracle (8.2) is concrete but narrow. Six auxiliary declarations
+are `LEAN_VERIFIED`; the full theorem is `LEAN_PARTIAL`. Reviewer: **APPROVE**,
+no correction round.
+
+**Exact next proof obligation:** establish bit-cost/rational-growth or a
+universal certified derivative-oracle model; otherwise retain these as `OPEN`.
+
 ## Next concrete step
 
-Next exact proof obligation: supply a certified primitive cost model and a
-constructive finite inner solver (with an explicit bound on rational candidates)
-for the Run 03 FRTM targets, then derive total oracle/inner-work complexity
-without changing the fixed-threshold stationarity theorem. Do not infer this
-from the bundle count alone. Run 03 Reviewer verdict: **APPROVE** after one
-targeted correction round; Run 02 remains **APPROVE**.
+Run 04 closes the constructive inner-solver and conditional unit-rational
+work obligation. The next exact proof obligation is a certified bit-cost and
+rational-growth analysis, or a broader represented derivative-oracle theorem
+with an explicit primitive cost. Do not promote the unit-rational hand count
+to bit, sample, sparse, compressed, or floating-point complexity without that
+new analysis. Run 04 Reviewer verdict: **APPROVE**, no correction round.
 
 ## Lean status
 
@@ -149,3 +162,7 @@ and one successful separate axiom audit; seven further declarations verify the
 fixed-threshold algebraic/norm core. The complete FRTM analytic and algorithmic
 theorem remains unformalized and therefore `LEAN_PARTIAL`, exactly as stated in
 `runs/run_03/lean_report.md`.
+Run 04 recorded two successful counted builds and two successful separate
+axiom audits. Six new declarations verify only rounded-descent algebra, the
+strict relative certificate, and telescoping counts. The complete inner loop,
+oracle implementation, and total-work theorem remain `LEAN_PARTIAL`.

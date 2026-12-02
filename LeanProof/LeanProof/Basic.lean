@@ -577,4 +577,169 @@ theorem augmentedModel_strictWitness_certificates
   · rw [hGradientIdentity]
     exact mul_lt_mul_of_pos_right hCompatible (pow_pos ht p)
 
+/-! ## Rounded-gradient inner-solver estimates -/
+
+/--
+The Hilbert-space algebra behind the rounded-gradient decrease estimate.
+
+`hDescent` is the usual descent-lemma bound for the step `-h v`.  If
+`h * L ≤ 1`, replacing the quadratic term by `h / 2 * ‖v‖²` and using the
+polarization identity yields the exact error-sensitive estimate used by the
+Run 04 inner solver.  All differentiability and local-Lipschitz arguments are
+kept outside this algebraic lemma.
+-/
+theorem approximateGradient_descent_decrease
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (qNext qCurrent h L : ℝ) (g v : E)
+    (hh : 0 ≤ h) (hhL : h * L ≤ 1)
+    (hDescent :
+      qNext ≤ qCurrent - h * inner ℝ g v +
+        (L * h ^ 2 / 2) * ‖v‖ ^ 2) :
+    qNext ≤ qCurrent - h / 2 * (‖g‖ ^ 2 - ‖v - g‖ ^ 2) := by
+  have hCoefficient : L * h ^ 2 / 2 ≤ h / 2 := by
+    have hProduct : 0 ≤ h * (1 - h * L) :=
+      mul_nonneg hh (sub_nonneg.mpr hhL)
+    nlinarith
+  have hQuadratic :
+      (L * h ^ 2 / 2) * ‖v‖ ^ 2 ≤ (h / 2) * ‖v‖ ^ 2 :=
+    mul_le_mul_of_nonneg_right hCoefficient (sq_nonneg ‖v‖)
+  have hPolarization :
+      2 * inner ℝ g v - ‖v‖ ^ 2 = ‖g‖ ^ 2 - ‖v - g‖ ^ 2 := by
+    simp only [← real_inner_self_eq_norm_sq, inner_sub_left, inner_sub_right,
+      real_inner_comm]
+    ring
+  calc
+    qNext ≤ qCurrent - h * inner ℝ g v +
+        (L * h ^ 2 / 2) * ‖v‖ ^ 2 := hDescent
+    _ ≤ qCurrent - h * inner ℝ g v + (h / 2) * ‖v‖ ^ 2 := by
+      gcongr
+    _ = qCurrent - h / 2 * (‖g‖ ^ 2 - ‖v - g‖ ^ 2) := by
+      rw [← hPolarization]
+      ring
+
+/--
+Failure of the rounded-gradient stopping test forces a fixed amount of
+decrease.  In the intended application `gNorm = ‖Dq(s)‖`,
+`eNorm = ‖v-Dq(s)‖`, and `vNorm = ‖v‖`.  The theorem exposes exactly the
+triangle-inequality input, so it contains no hidden analytic assumption.
+-/
+theorem failedApproxGradientTest_fixedDecrease
+    (qNext qCurrent h τ gNorm eNorm vNorm : ℝ)
+    (hh : 0 < h) (hτ : 0 < τ)
+    (hg : 0 ≤ gNorm) (he : 0 ≤ eNorm)
+    (hFailed : 3 * τ / 4 < vNorm)
+    (hTriangle : vNorm ≤ gNorm + eNorm)
+    (hError : eNorm ≤ τ / 4)
+    (hDecrease :
+      qNext ≤ qCurrent - h / 2 * (gNorm ^ 2 - eNorm ^ 2)) :
+    qNext < qCurrent - 3 * h * τ ^ 2 / 32 := by
+  have hGradient : τ / 2 < gNorm := by
+    linarith
+  have hSquareGap : 3 * τ ^ 2 / 16 < gNorm ^ 2 - eNorm ^ 2 := by
+    nlinarith
+  have hScaled := mul_lt_mul_of_pos_left hSquareGap hh
+  nlinarith
+
+/--
+A small approximate gradient cannot occur too close to the origin when the
+initial gradient is separated from zero.  This is the scalar core of the
+Run 04 lower bound `‖s‖ > b/(2L)`.
+-/
+theorem stepNorm_lowerBound_of_gradientSeparation
+    (initialNorm finalNorm L t b : ℝ)
+    (hL : 0 < L)
+    (hInitial : b < initialNorm)
+    (hFinal : finalNorm ≤ b / 2)
+    (hLipschitz : initialNorm ≤ finalNorm + L * t) :
+    b / (2 * L) < t := by
+  have hScaled : b / 2 < L * t := by
+    linarith
+  have hTwoL : 0 < 2 * L := mul_pos (by norm_num) hL
+  exact (div_lt_iff₀ hTwoL).2 (by nlinarith)
+
+/--
+Absolute approximate-stationarity becomes the strict relative FRTM gradient
+certificate once the step is separated from zero.  Here
+`β = c₂ - (p+1)c₁`; the factor `1/2` leaves the strict margin.
+-/
+theorem absoluteToRelative_gradientCertificate
+    (p : ℕ)
+    (modelGradient augmentedGradient c₁ c₂ β τ ell t : ℝ)
+    (hβ : 0 < β)
+    (hell : 0 < ell) (hsep : ell < t)
+    (hCompatibility : β = c₂ - ((p + 1 : ℕ) : ℝ) * c₁)
+    (hAugmented : augmentedGradient ≤ τ)
+    (hTolerance : τ ≤ β * ell ^ p / 2)
+    (hTransfer :
+      modelGradient ≤ augmentedGradient +
+        ((p + 1 : ℕ) : ℝ) * c₁ * t ^ p) :
+    modelGradient < c₂ * t ^ p := by
+  have ht : 0 < t := hell.trans hsep
+  have hPower : ell ^ p ≤ t ^ p :=
+    pow_le_pow_left₀ hell.le hsep.le p
+  have hToleranceAtStep : τ ≤ β * t ^ p / 2 := by
+    calc
+      τ ≤ β * ell ^ p / 2 := hTolerance
+      _ ≤ β * t ^ p / 2 := by
+        exact div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hPower hβ.le) (by norm_num)
+  have hPositiveMargin : 0 < β * t ^ p / 2 := by
+    positivity
+  calc
+    modelGradient ≤ augmentedGradient +
+        ((p + 1 : ℕ) : ℝ) * c₁ * t ^ p := hTransfer
+    _ ≤ τ + ((p + 1 : ℕ) : ℝ) * c₁ * t ^ p := by
+      gcongr
+    _ ≤ β * t ^ p / 2 + ((p + 1 : ℕ) : ℝ) * c₁ * t ^ p := by
+      gcongr
+    _ < c₂ * t ^ p := by
+      rw [hCompatibility]
+      nlinarith
+
+/--
+Finite telescoping count for a strict descent sequence with lower bound
+`-D`.  If `N` failed tests each decrease the model by more than `d`, then
+`N < D/d`.  Substituting `d = 3hτ²/32` gives the Run 04 failed-test bound;
+one additional test accounts for the successful stopping test.
+-/
+theorem strictDescent_failureCount
+    (q : ℕ → ℝ) (N : ℕ) (D d : ℝ)
+    (hd : 0 < d)
+    (hInitial : q 0 < 0)
+    (hLower : ∀ k, k ≤ N → -D ≤ q k)
+    (hDecrease : ∀ k, k < N → q (k + 1) < q k - d) :
+    (N : ℝ) < D / d := by
+  have hTelescoping : ∀ k, k ≤ N → q k < -(k : ℝ) * d := by
+    intro k hk
+    induction k with
+    | zero => simpa using hInitial
+    | succ k ih =>
+        have hkN : k < N := Nat.lt_of_succ_le hk
+        calc
+          q (k + 1) < q k - d := hDecrease k hkN
+          _ < (-(k : ℝ) * d) - d := sub_lt_sub_right (ih (Nat.le_of_lt hkN)) d
+          _ = -((k + 1 : ℕ) : ℝ) * d := by
+            push_cast
+            ring
+  have hFinalUpper := hTelescoping N le_rfl
+  have hFinalLower := hLower N le_rfl
+  apply (lt_div_iff₀ hd).2
+  nlinarith
+
+/--
+Natural-number test-count form of `strictDescent_failureCount`.  `N` is the
+number of failed tests, so `N+1` includes the final successful test.  With
+`d = 3hτ²/32`, this is exactly
+`N+1 ≤ floor (32D/(3hτ²)) + 1` after elementary field normalization.
+-/
+theorem strictDescent_testCount
+    (q : ℕ → ℝ) (N : ℕ) (D d : ℝ)
+    (hd : 0 < d)
+    (hInitial : q 0 < 0)
+    (hLower : ∀ k, k ≤ N → -D ≤ q k)
+    (hDecrease : ∀ k, k < N → q (k + 1) < q k - d) :
+    N + 1 ≤ Nat.floor (D / d) + 1 := by
+  have hCount := strictDescent_failureCount q N D d hd hInitial hLower hDecrease
+  exact Nat.add_le_add_right (Nat.le_floor hCount.le) 1
+
 end InexactTensor

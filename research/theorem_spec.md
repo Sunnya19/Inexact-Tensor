@@ -99,8 +99,12 @@ a stopping rule, a stationarity criterion, or a global complexity theorem.
 - **Run 03 - PROVED_ON_PAPER:** the augmented model
   `q=m+c_1||s||^(p+1)` proves existence of a strict nonzero witness for both
   original-model certificates when `c_2>(p+1)c_1`; rational density plus
-  decidable algebraic comparisons gives finite discovery. A useful explicit
-  arithmetic/iteration bound for that search remains `OPEN`.
+  decidable algebraic comparisons gives finite discovery. This was the Run 03
+  boundary.
+- **Run 04 - PROVED_ON_PAPER, LEAN_PARTIAL:** coefficient-aware rounded rational
+  GD replaces density search, terminates within
+  `floor(32D/(3h tau^2))+1` tests, and returns both strict certificates. Its
+  unit-rational work is explicit; bit complexity remains `OPEN`.
 
 ## Run 02 established local result
 
@@ -171,14 +175,14 @@ This gives `O(epsilon^(-(p+1)/p))` accepted steps for gradient-norm accuracy
 the same-order certified-bundle bound for FRTM; neither result supplies bit,
 sample, tensor-arithmetic, or practical inner-solver complexity.
 
-## Remaining unproved prerequisites for total computational complexity
+## Remaining unproved prerequisites beyond Run 04
 
-- A cost function or concrete implementation for each certified derivative
-  request at tolerance `delta_r`.
-- An explicit arithmetic/iteration bound for the inner solver replacing the
-  logical rational enumeration.
-- Lean formalization of the gradient Taylor estimate, augmented witness,
-  complete loop, and telescoping/call-count theorem.
+- Bit-cost/rational-growth analysis and certified finite-precision arithmetic.
+- A broad explicit derivative representation with primitive certified costs;
+  Run 04 supplies only a conditional `C_r` theorem and a narrow polynomial
+  implementation.
+- Lean formalization of the analytic bounds, rational bisection, complete
+  inner/outer loops, oracle implementation, and total-work theorem.
 - Additional structure for objective optimality or iterate convergence.
 
 ## Source versus proposed strengthening
@@ -189,7 +193,8 @@ shift for an accepted step and shows why the literal uniform reading and the
 stationarity inference fail. Run 03 proves a theorem only after adding a
 certified absolute oracle, lower bound, augmented inner search, termination rule,
 and output definition. These are additional assumptions, not consequences of
-the slides; their primitive and arithmetic costs remain open.
+the slides. Run 04 subsequently supplies conditional unit-rational costs, but
+not general bit/sample complexity.
 
 ## Run 03 fixed-threshold specification
 
@@ -207,3 +212,14 @@ computational complexity. Full theorem status is `LEAN_PARTIAL`; the seven
 auxiliary declarations in `runs/run_03/lean_report.md` are `LEAN_VERIFIED` only
 for exact algebraic/norm statements. Primitive oracle cost, inner enumeration
 cost, objective optimality, and iterate convergence remain `OPEN`.
+
+## Run 04 effective-cost extension
+
+Run 04 proves on paper, under the same assumptions plus explicit dense rational
+entry bounds, a rounded-GD inner solver with constants `R,G,L,h,b,ell,tau,D`
+and test bound `floor(32D/(3h tau^2))+1`. Under supplied `Delta_bar` and
+certified oracle costs `C_r(delta_r;Z)`, formula (7.5) is a conditional total
+unit-rational complexity theorem; the hand-count is not a bit/sample bound.
+The rational polynomial oracle (8.2) is a concrete narrow implementation.
+The six Lean kernels are `LEAN_VERIFIED`, but the complete theorem is
+`LEAN_PARTIAL`. Bit/sample/universal-oracle complexity remains `OPEN`.
