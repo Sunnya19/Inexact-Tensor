@@ -1,0 +1,34 @@
+{
+  "seed": 20261206,
+  "elapsed_seconds_data": 0.09374285000376403,
+  "environment": {
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "scipy": "1.11.4",
+    "matplotlib": "3.6.3",
+    "git_input_sha": "14917419468c5f9e2a21e78dfc04f7c72b69e139"
+  },
+  "rows": {
+    "E0": 63,
+    "E1": 169,
+    "E2": 76,
+    "E3_rate": 40,
+    "E3_counter": 37
+  },
+  "checks": {
+    "e0_global_failures": 0,
+    "e0_max_model_residual": 2.5121479338940403e-15,
+    "e1_assumption_rows": 154,
+    "e1_theorem_violations": 0,
+    "e1_nonpositive_A_rows": 15,
+    "e1_growth_with_nonpositive_A": 1,
+    "e1_shifted_positive_rows": 161,
+    "e1_shifted_theorem_violations": 0,
+    "e2_certified_steps": 53,
+    "e2_gradient_violations": 0,
+    "e2_decrease_violations": 0,
+    "e3_rate_violations": 0,
+    "e3_telescope_violations": 0,
+    "counter_nontermination_accepts": 0
+  }
+}

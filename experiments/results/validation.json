@@ -1,0 +1,23 @@
+{
+  "max_derivative_error": 2.708846480459215e-10,
+  "max_solver_residual": 6.0208490917174056e-15,
+  "max_independent_value_gap": 8.917311333789257e-13,
+  "result_checks": {
+    "e0_global_failures": 0,
+    "e0_max_model_residual": 2.5121479338940403e-15,
+    "e1_assumption_rows": 154,
+    "e1_theorem_violations": 0,
+    "e1_nonpositive_A_rows": 15,
+    "e1_growth_with_nonpositive_A": 1,
+    "e1_shifted_positive_rows": 161,
+    "e1_shifted_theorem_violations": 0,
+    "e2_certified_steps": 53,
+    "e2_gradient_violations": 0,
+    "e2_decrease_violations": 0,
+    "e3_rate_violations": 0,
+    "e3_telescope_violations": 0,
+    "counter_nontermination_accepts": 0
+  },
+  "png_figures": 8,
+  "pdf_figures": 8
+}
