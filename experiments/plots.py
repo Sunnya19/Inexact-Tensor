@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import argparse
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -30,12 +31,49 @@ def save(fig: plt.Figure, name: str) -> None:
     plt.close(fig)
 
 
-def main() -> None:
+def plot_e4() -> None:
+    rows = read("e4_fixed_threshold.csv")
+    substantive = [r for r in rows if r["function"] == "sqrt"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.2))
+    for run_id in sorted({r["run_id"] for r in substantive}):
+        run = [r for r in substantive if r["run_id"] == run_id]
+        epsilon = f(run[0], "epsilon")
+        k = [int(r["iteration"]) + 1 for r in run]
+        normalized = [f(r, "next_true_grad_norm") / epsilon for r in run]
+        line, = axes[0].semilogy(k, normalized, "o-", ms=3, label=run_id.replace("sqrt_", ""))
+        terminal = run[-1]
+        axes[0].scatter(k[-1], normalized[-1], marker="s", s=32, color=line.get_color(), zorder=3)
+    axes[0].axhline(1.0, color="black", linestyle="--", linewidth=1, label=r"$\|\nabla f\|=\epsilon$")
+    axes[0].set(xlabel="derivative bundle", ylabel=r"true $\|\nabla f(x_{k+1})\|/\epsilon$",
+                title="E4: branches and offline stationarity")
+    axes[0].legend(fontsize=6, ncol=2)
+
+    epsilons = sorted({f(r, "epsilon") for r in substantive}, reverse=True)
+    actual, bounds = [], []
+    for epsilon in epsilons:
+        terminal = [r for r in substantive if f(r, "epsilon") == epsilon and
+                    r["iteration"] == str(int(float(r["derivative_bundles"])) - 1)]
+        actual.append(np.mean([f(r, "derivative_bundles") for r in terminal]))
+        bounds.append(np.mean([f(r, "Q_bound") for r in terminal]))
+    x = np.arange(len(epsilons)); width = 0.36
+    axes[1].bar(x - width / 2, actual, width, label="actual bundles")
+    axes[1].bar(x + width / 2, bounds, width, label="theorem upper bound")
+    axes[1].set_yscale("log")
+    axes[1].set(xticks=x, xticklabels=[f"{v:g}" for v in epsilons], xlabel=r"$\epsilon$",
+                ylabel="bundle count (log scale)", title="E4: conservatism of the bound")
+    axes[1].legend(fontsize=7)
+    save(fig, "e4_fixed_threshold")
+
+
+def main(e4_only: bool = False) -> None:
     plt.rcParams.update({
         "font.size": 9, "axes.grid": True, "grid.alpha": 0.25,
         "figure.figsize": (6.4, 4.0), "lines.linewidth": 1.6,
         "savefig.transparent": False, "pdf.fonttype": 42,
     })
+    if e4_only:
+        plot_e4()
+        return
     e0, e1, e2 = read("e0_trajectories.csv"), read("e1_one_step.csv"), read("e2_trajectories.csv")
     rate, counter = read("e3_rate.csv"), read("e3_counterexamples.csv")
 
@@ -123,7 +161,10 @@ def main() -> None:
     axes[1, 1].semilogy([int(r["index"]) for r in rows], [f(r, "rhs") for r in rows], "x--", label="threshold")
     axes[1, 1].set(title="Refine-and-resolve rejection", xlabel="refinement"); axes[1, 1].legend(fontsize=7)
     save(fig, "e3_counterexamples")
+    plot_e4()
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--e4-only", action="store_true", help="leave E0--E3 figures untouched")
+    main(parser.parse_args().e4_only)

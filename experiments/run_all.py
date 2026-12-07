@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import argparse
 import json
 import platform
 from pathlib import Path
@@ -13,7 +14,10 @@ import matplotlib
 import numpy as np
 import scipy
 
-from core import FUNCTIONS, SEED, certificate, deterministic_errors, model_grad, model_value, solve_cubic
+from core import (
+    FUNCTIONS, SEED, certificate, deterministic_errors, fixed_absolute_errors,
+    fixed_threshold_constants, model_grad, model_value, solve_cubic,
+)
 
 
 ROOT = Path(__file__).resolve().parent
@@ -214,20 +218,151 @@ def run_e3(e2_rows: list[dict]) -> tuple[list[dict], list[dict]]:
     return rate_rows, counter
 
 
-def main() -> None:
+def run_e4() -> list[dict]:
+    """Run 03 fixed-threshold method with genuine nonzero absolute errors."""
+    fun = FUNCTIONS["sqrt"]
+    x0 = np.array([3.0, -2.0])
+    c1, c2, kappa1, kappa2 = 0.1, 0.4, 0.05, 0.05
+    rows: list[dict] = []
+    for epsilon in (1e-1, 3e-2, 1e-2):
+        constants = fixed_threshold_constants(fun.L2, epsilon, c1, c2, kappa1, kappa2)
+        for direction in ("plus", "minus"):
+            run_id = f"sqrt_eps{epsilon:g}_{direction}"
+            x = x0.copy()
+            run_rows: list[dict] = []
+            for iteration in range(50):
+                # The exact derivatives are used only to simulate and then validate
+                # a certified oracle return; the algorithm receives gt and Ht.
+                e1, E2 = fixed_absolute_errors(fun.dim, constants["delta1"], constants["delta2"], direction)
+                gt, Ht = fun.grad(x) + e1, fun.hess(x) + E2
+                base_lhs = float(np.linalg.norm(gt) + constants["delta1"])
+                common = {
+                    "experiment": "E4", "run_id": run_id, "function": "sqrt",
+                    "direction": direction, "iteration": iteration,
+                    "f": fun.value(x), "x": json.dumps(x.tolist()),
+                    "true_grad_norm": float(np.linalg.norm(fun.grad(x))),
+                    "actual_error1": float(np.linalg.norm(e1)),
+                    "actual_error2_op": float(np.linalg.norm(E2, ord=2)),
+                    "error1_certificate_slack": constants["delta1"] - float(np.linalg.norm(e1)),
+                    "error2_certificate_slack": constants["delta2"] - float(np.linalg.norm(E2, ord=2)),
+                    "base_stop_lhs": base_lhs, **constants,
+                }
+                if base_lhs <= epsilon:
+                    run_rows.append({
+                        **common, "branch": "base_stop", "step_norm": 0.0,
+                        "next_true_grad_norm": float(np.linalg.norm(fun.grad(x))),
+                        "stationarity_slack": epsilon - float(np.linalg.norm(fun.grad(x))),
+                        "solver_global": True, "solver_residual": 0.0,
+                    })
+                    break
+                s, info = solve_cubic(gt, Ht, constants["M_aug"])
+                r = float(np.linalg.norm(s))
+                mchange = model_value(gt, Ht, constants["M"], s)
+                mresidual = float(np.linalg.norm(model_grad(gt, Ht, constants["M"], s)))
+                next_x = x + s
+                next_grad = float(np.linalg.norm(fun.grad(next_x)))
+                transfer = ((c2 + (fun.L2 + constants["M"]) / 2.0) * r**2
+                            + constants["delta1"] + constants["delta2"] * r)
+                branch = "small_step" if r <= constants["rho"] else "large_step"
+                row = {
+                    **common, "branch": branch, "step_norm": r,
+                    "model_change": mchange,
+                    "model_decrease_rhs": -c1 * r**3,
+                    "model_decrease_slack": -c1 * r**3 - mchange,
+                    "model_gradient_norm": mresidual,
+                    "model_gradient_rhs": c2 * r**2,
+                    "model_gradient_slack": c2 * r**2 - mresidual,
+                    "solver_global": info["global_ok"], "solver_residual": info["residual"],
+                    "actual_decrease": fun.value(x) - fun.value(next_x),
+                    "large_decrease_bound": c1 * r**3,
+                    "large_decrease_slack": fun.value(x) - fun.value(next_x) - c1 * r**3,
+                    "next_true_grad_norm": next_grad,
+                    "stationarity_transfer_bound": transfer,
+                    "stationarity_slack": epsilon - next_grad,
+                    "large_error1_bridge_slack": kappa1 * r**2 - constants["delta1"],
+                    "large_error2_bridge_slack": kappa2 * r**2 - constants["delta2"] * r,
+                    "small_bound_slack": epsilon - transfer,
+                }
+                run_rows.append(row)
+                x = next_x
+                if branch == "small_step":
+                    break
+            else:
+                raise RuntimeError(f"E4 did not terminate: {run_id}")
+            delta = fun.value(x0) - fun.f_inf
+            q_bound = int(np.floor(delta / c1 * (constants["B"] / epsilon) ** 1.5)) + 1
+            k_bound = int(np.floor(delta / (c1 * constants["rho"] ** 3)))
+            large_steps = sum(row["branch"] == "large_step" for row in run_rows)
+            for row in run_rows:
+                row.update({"derivative_bundles": len(run_rows), "large_steps": large_steps,
+                            "Q_bound": q_bound, "K_bound": k_bound})
+            rows.extend(run_rows)
+
+    # Stationary f=0 control: the queried derivatives still carry nonzero errors.
+    constants = fixed_threshold_constants(0.0, 3e-2, c1, c2, kappa1, kappa2)
+    for direction in ("plus", "minus"):
+        e1, E2 = fixed_absolute_errors(2, constants["delta1"], constants["delta2"], direction)
+        lhs = float(np.linalg.norm(e1) + constants["delta1"])
+        rows.append({
+            "experiment": "E4", "run_id": f"zero_stationary_{direction}", "function": "zero_control",
+            "direction": direction, "iteration": 0, "f": 0.0, "x": "[0.0, 0.0]",
+            "true_grad_norm": 0.0, "next_true_grad_norm": 0.0,
+            "actual_error1": float(np.linalg.norm(e1)), "actual_error2_op": float(np.linalg.norm(E2, ord=2)),
+            "error1_certificate_slack": constants["delta1"] - float(np.linalg.norm(e1)),
+            "error2_certificate_slack": constants["delta2"] - float(np.linalg.norm(E2, ord=2)),
+            "base_stop_lhs": lhs, "branch": "base_stop", "step_norm": 0.0,
+            "stationarity_slack": constants["epsilon"], "solver_global": True, "solver_residual": 0.0,
+            "derivative_bundles": 1, "large_steps": 0, "Q_bound": 1, "K_bound": 0,
+            **constants,
+        })
+    return rows
+
+
+def e4_checks(rows: list[dict]) -> dict:
+    substantive = [r for r in rows if r["function"] == "sqrt"]
+    large = [r for r in substantive if r["branch"] == "large_step"]
+    small = [r for r in substantive if r["branch"] == "small_step"]
+    terminal = [r for r in rows if r["branch"] in ("small_step", "base_stop")]
+    return {
+        "e4_nonzero_error_rows": sum(float(r["actual_error1"]) > 0 and float(r["actual_error2_op"]) > 0 for r in rows),
+        "e4_error_certificate_violations": sum(float(r["error1_certificate_slack"]) < -ATOL or float(r["error2_certificate_slack"]) < -ATOL for r in rows),
+        "e4_model_certificate_violations": sum(
+            float(r.get("model_decrease_slack", 0.0)) <= 0.0 or float(r.get("model_gradient_slack", 0.0)) <= 0.0
+            for r in substantive if r["branch"] != "base_stop"
+        ),
+        "e4_solver_violations": sum(not bool(r["solver_global"]) for r in substantive),
+        "e4_branch_bridge_violations": (
+            sum(float(r["large_error1_bridge_slack"]) < -ATOL or float(r["large_error2_bridge_slack"]) < -ATOL for r in large)
+            + sum(float(r["small_bound_slack"]) < -ATOL for r in small)
+        ),
+        "e4_large_step_violations": sum(float(r["large_decrease_slack"]) < -ATOL for r in large),
+        "e4_terminal_stationarity_violations": sum(float(r["stationarity_slack"]) < -ATOL for r in terminal),
+        "e4_bundle_bound_violations": sum(int(r["derivative_bundles"]) > int(r["Q_bound"]) for r in rows),
+        "e4_large_rows": len(large), "e4_small_rows": len(small),
+        "e4_base_stop_rows": sum(r["branch"] == "base_stop" for r in rows),
+    }
+
+
+def main(e4_only: bool = False) -> None:
     started = time.perf_counter()
     np.random.seed(SEED)
     DATA.mkdir(parents=True, exist_ok=True)
     FIGURES.mkdir(parents=True, exist_ok=True)
-    e0 = run_e0()
-    e1 = run_e1()
-    e2 = run_e2()
+    e4 = run_e4()
+    write_csv("e4_fixed_threshold.csv", e4)
+    if e4_only:
+        summary = json.loads((OUT / "summary.json").read_text(encoding="utf-8"))
+        summary["rows"]["E4"] = len(e4)
+        summary["checks"].update(e4_checks(e4))
+        summary["theory_sha_E4"] = "9760f408c4dd65b8a616264a6a535fa2a783c3cc"
+        summary["elapsed_seconds_E4_data"] = time.perf_counter() - started
+        (OUT / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return
+    e0, e1, e2 = run_e0(), run_e1(), run_e2()
     e3_rate, e3_counter = run_e3(e2)
-    write_csv("e0_trajectories.csv", e0)
-    write_csv("e1_one_step.csv", e1)
-    write_csv("e2_trajectories.csv", e2)
-    write_csv("e3_rate.csv", e3_rate)
-    write_csv("e3_counterexamples.csv", e3_counter)
+    write_csv("e0_trajectories.csv", e0); write_csv("e1_one_step.csv", e1); write_csv("e2_trajectories.csv", e2)
+    write_csv("e3_rate.csv", e3_rate); write_csv("e3_counterexamples.csv", e3_counter)
     elapsed = time.perf_counter() - started
     try:
         git_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -239,7 +374,8 @@ def main() -> None:
         "elapsed_seconds_data": elapsed,
         "environment": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
                         "matplotlib": matplotlib.__version__, "git_input_sha": git_sha},
-        "rows": {"E0": len(e0), "E1": len(e1), "E2": len(e2), "E3_rate": len(e3_rate), "E3_counter": len(e3_counter)},
+        "theory_sha_E4": "9760f408c4dd65b8a616264a6a535fa2a783c3cc",
+        "rows": {"E0": len(e0), "E1": len(e1), "E2": len(e2), "E3_rate": len(e3_rate), "E3_counter": len(e3_counter), "E4": len(e4)},
         "checks": {
             "e0_global_failures": sum(not bool(r["global_subproblem"]) for r in e0),
             "e0_max_model_residual": max(float(r.get("model_residual", 0.0)) for r in e0),
@@ -255,6 +391,7 @@ def main() -> None:
             "e3_rate_violations": sum(float(r["rate_slack"]) < -1e-9 for r in e3_rate),
             "e3_telescope_violations": sum(float(r["telescope_slack"]) < -1e-9 for r in e3_rate),
             "counter_nontermination_accepts": sum(bool(r.get("accepted")) for r in e3_counter if r["counterexample"] == "nontermination"),
+            **e4_checks(e4),
         },
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -262,4 +399,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--e4-only", action="store_true", help="leave generated E0--E3 artifacts untouched")
+    main(parser.parse_args().e4_only)

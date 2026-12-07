@@ -218,3 +218,43 @@ def deterministic_errors(x: np.ndarray, reference_step: np.ndarray, level: float
         direction = raw / np.linalg.norm(raw)
         shape = np.array([[0.8, 0.6], [0.6, -0.8]])  # spectral norm one
     return level * r**2 * direction, level * r * shape
+
+
+def fixed_threshold_constants(
+    L2: float,
+    epsilon: float,
+    c1: float,
+    c2: float,
+    kappa1: float,
+    kappa2: float,
+) -> dict:
+    """Run 03 constants specialized to p=2."""
+    if not (epsilon > 0 and c1 > 0 and c2 > 3.0 * c1 and kappa1 > 0 and kappa2 > 0 and L2 >= 0):
+        raise ValueError("Run 03 requires epsilon,c1,kappa>0, L2>=0, and c2>3*c1")
+    M = L2 + 6.0 * (kappa1 + kappa2 / 2.0)
+    B = c2 + (L2 + M) / 2.0 + kappa1 + kappa2
+    rho = math.sqrt(epsilon / B)
+    return {
+        "epsilon": epsilon,
+        "c1": c1,
+        "c2": c2,
+        "kappa1": kappa1,
+        "kappa2": kappa2,
+        "M": M,
+        "M_aug": M + 6.0 * c1,
+        "B": B,
+        "rho": rho,
+        "delta1": kappa1 * rho**2,
+        "delta2": kappa2 * rho,
+    }
+
+
+def fixed_absolute_errors(dim: int, delta1: float, delta2: float, direction: str) -> tuple[np.ndarray, np.ndarray]:
+    """Nonzero reproducible p=2 oracle errors at 98% of their certificates."""
+    if dim != 2 or direction not in ("plus", "minus"):
+        raise ValueError("E4 uses dim=2 and direction in {'plus','minus'}")
+    sign = 1.0 if direction == "plus" else -1.0
+    vector = sign * np.array([1.0, -2.0]) / math.sqrt(5.0)
+    # Symmetric orthogonal matrix: its spectral norm is exactly one.
+    shape = sign * np.array([[0.8, 0.6], [0.6, -0.8]])
+    return 0.98 * delta1 * vector, 0.98 * delta2 * shape

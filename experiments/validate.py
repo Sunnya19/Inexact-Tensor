@@ -59,14 +59,38 @@ def check_results() -> dict:
     checks = summary["checks"]
     required_zero = ["e0_global_failures", "e1_theorem_violations", "e1_shifted_theorem_violations", "e2_gradient_violations",
                      "e2_decrease_violations", "e3_rate_violations", "e3_telescope_violations",
-                     "counter_nontermination_accepts"]
+                     "counter_nontermination_accepts", "e4_error_certificate_violations",
+                     "e4_model_certificate_violations", "e4_large_step_violations",
+                     "e4_terminal_stationarity_violations", "e4_bundle_bound_violations",
+                     "e4_solver_violations", "e4_branch_bridge_violations"]
     assert all(checks[key] == 0 for key in required_zero), checks
     with (ROOT / "results" / "data" / "e1_one_step.csv").open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     inc = next(r for r in rows if r["function"] == "increase")
     assert float(inc["actual_decrease"]) < 0 and float(inc["A"]) <= 0, inc
+    with (ROOT / "results" / "data" / "e4_fixed_threshold.csv").open(encoding="utf-8") as handle:
+        e4 = list(csv.DictReader(handle))
+    assert e4 and all(float(r["actual_error1"]) > 0 and float(r["actual_error2_op"]) > 0 for r in e4)
+    assert all(abs(float(r["actual_error1"]) / float(r["delta1"]) - 0.98) < 1e-12 for r in e4)
+    assert all(abs(float(r["actual_error2_op"]) / float(r["delta2"]) - 0.98) < 1e-12 for r in e4)
+    assert {r["direction"] for r in e4} == {"plus", "minus"}
+    assert {r["branch"] for r in e4} == {"large_step", "small_step", "base_stop"}
+    assert all(float(r["c2"]) > 3 * float(r["c1"]) and float(r["M"]) > 0 and float(r["B"]) > 0 for r in e4)
+    assert all(float(r["base_stop_lhs"]) <= float(r["epsilon"]) + 1e-12 for r in e4 if r["branch"] == "base_stop")
+    assert all(float(r["next_true_grad_norm"]) <= float(r["epsilon"]) + 1e-10
+               for r in e4 if r["branch"] in ("small_step", "base_stop"))
+    assert all(int(float(r["derivative_bundles"])) <= int(float(r["Q_bound"])) for r in e4)
+    x0 = np.array([3.0, -2.0])
+    delta = FUNCTIONS["sqrt"].value(x0) - FUNCTIONS["sqrt"].f_inf
+    for r in e4:
+        if r["function"] == "sqrt":
+            expected_q = int(np.floor(delta / float(r["c1"]) * (float(r["B"]) / float(r["epsilon"])) ** 1.5)) + 1
+            expected_k = int(np.floor(delta / (float(r["c1"]) * float(r["rho"]) ** 3)))
+            assert int(float(r["Q_bound"])) == expected_q and int(float(r["K_bound"])) == expected_k
+    stationary = [r for r in e4 if r["function"] == "zero_control"]
+    assert len(stationary) == 2 and all(r["branch"] == "base_stop" and float(r["true_grad_norm"]) == 0 for r in stationary)
     figures = list((ROOT / "results" / "figures").glob("*.png"))
-    assert len(figures) == 8, len(figures)
+    assert len(figures) == 9, len(figures)
     return {"result_checks": checks, "png_figures": len(figures), "pdf_figures": len(list((ROOT / "results" / "figures").glob("*.pdf")))}
 
 

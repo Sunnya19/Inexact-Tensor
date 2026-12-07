@@ -1,4 +1,4 @@
-# Results of numerical experiments E0--E3 (Run 01--02)
+# Results of numerical experiments E0--E4 (Run 01--03)
 
 ## Scope and reproducibility
 
@@ -147,6 +147,54 @@ All four negative controls were reproduced:
 4. For `f=0`, `M=4`, and `kappa_1=1`, all 12 refinements are rejected even
    though the absolute error decreases from `1` to `4.88e-4`.
 
+## E4: Run 03 fixed-threshold FRTM
+
+E4 uses only the Run 03 theorem at theory commit
+`9760f408c4dd65b8a616264a6a535fa2a783c3cc`, specialized to `p=2`.
+For `c1=0.1`, `c2=0.4`, and `kappa1=kappa2=0.05`, it computes
+
+\[
+ M=L_2+6(\kappa_1+\kappa_2/2),\quad
+ B=c_2+(L_2+M)/2+\kappa_1+\kappa_2,
+\]
+
+then fixes `rho=sqrt(epsilon/B)`, `delta1=kappa1*rho^2`, and
+`delta2=kappa2*rho` before solving a model. The step is the global minimizer
+of the augmented cubic model with `M_aug=M+6*c1`; both strict certificates
+are then checked in the original model.
+
+The simulated certified oracle does not return exact derivatives. For both
+fixed signs it adds a reproducible vector error and a symmetric Hessian error
+whose Euclidean/operator norms equal `0.98*delta1` and `0.98*delta2`.
+Thus all 34 queried bundles have nonzero errors close to, but inside, the
+allowed boundaries. True derivatives are used only to construct this
+controlled oracle and for offline checks.
+
+On the six nonstationary trajectories from `(3,-2)`, all 26 large steps
+satisfied the claimed objective decrease, and each trajectory terminated by
+one small step. The final independently evaluated true gradient norms were:
+
+| epsilon | bundles (both directions) | theorem Q bound | final true gradient range |
+|---:|---:|---:|---:|
+| `1e-1` | `5` | `2142` | `[1.09e-2, 1.66e-2]` |
+| `3e-2` | `5` | `13034` | `[1.23e-2, 1.42e-2]` |
+| `1e-2` | `6` | `67727` | `[2.44e-4, 4.91e-4]` |
+
+The separate `f=0` control stopped at the base-point rule in one bundle for
+both nonzero error directions, with independently checked true gradient zero.
+There were no violations of the absolute-error, model, branch-transfer,
+large-step decrease, terminal-stationarity, global-subproblem, or bundle-count
+checks. The smallest positive model-decrease and model-gradient certificate
+slacks were about `8.46e-5` and `1.67e-5`, respectively.
+
+The scientifically useful observation is the scale gap, not an empirical
+rate: only 5--6 bundles were observed while the worst-case theorem gives
+2,142--67,727. Three epsilon values and two directions cannot identify an
+asymptotic exponent, and the `O(epsilon^(-3/2))` statement is only an upper
+bound. The plot therefore shows normalized true stationarity and bound
+conservatism; it does not fit a slope. This experiment also does not measure
+the primitive cost of certified derivatives or the general inner search.
+
 ## Figures
 
 Each is provided in PNG and PDF under `results/figures/`:
@@ -158,7 +206,9 @@ Each is provided in PNG and PDF under `results/figures/`:
 5. `e2_gradient` -- exact/inexact gradient trajectories;
 6. `e2_gradient_transfer` -- both sides of the Run 02 inequality;
 7. `e3_conditional_rate` -- running minimum and conditional bound;
-8. `e3_counterexamples` -- the four negative controls.
+8. `e3_counterexamples` -- the four negative controls;
+9. `e4_fixed_threshold` -- branch-resolved true stationarity and actual bundle
+   counts against the Run 03 upper bound.
 
 ## Limitations
 
@@ -168,3 +218,8 @@ The common-constant E3 output is selected using exact gradients offline.
 Wall-clock values at this scale mostly measure Python overhead.  The tests
 validate the implementation and the proved local implications, not a fully
 implementable inexact-oracle algorithm.
+
+For E4 specifically, the oracle errors are deliberately synthetic and require
+exact derivatives to construct and validate them. This demonstrates behavior
+under certified near-boundary perturbations, not a practical procedure for
+producing such certificates on an unknown function.

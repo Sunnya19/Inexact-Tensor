@@ -13,7 +13,8 @@
     "E1": 169,
     "E2": 76,
     "E3_rate": 40,
-    "E3_counter": 37
+    "E3_counter": 37,
+    "E4": 34
   },
   "checks": {
     "e0_global_failures": 0,
@@ -29,6 +30,19 @@
     "e2_decrease_violations": 0,
     "e3_rate_violations": 0,
     "e3_telescope_violations": 0,
-    "counter_nontermination_accepts": 0
-  }
+    "counter_nontermination_accepts": 0,
+    "e4_nonzero_error_rows": 34,
+    "e4_error_certificate_violations": 0,
+    "e4_model_certificate_violations": 0,
+    "e4_large_step_violations": 0,
+    "e4_terminal_stationarity_violations": 0,
+    "e4_bundle_bound_violations": 0,
+    "e4_large_rows": 26,
+    "e4_small_rows": 6,
+    "e4_base_stop_rows": 2,
+    "e4_solver_violations": 0,
+    "e4_branch_bridge_violations": 0
+  },
+  "theory_sha_E4": "9760f408c4dd65b8a616264a6a535fa2a783c3cc",
+  "elapsed_seconds_E4_data": 0.009079362003831193
 }
